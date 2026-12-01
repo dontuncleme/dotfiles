@@ -90,7 +90,6 @@ Governs how the tools get driven. Principles governs the code itself.
 - Breaking changes: append `!` or add `BREAKING CHANGE:` footer
 - Subject line ≤72 chars, imperative mood
 - Keep PRs small and focused - one logical change per PR
-- No AI attribution anywhere: no `Co-Authored-By:` trailer, no "Generated with Claude Code" line, in commits or PR descriptions
 
 ## Security
 
