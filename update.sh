@@ -19,17 +19,6 @@ if command -v starship >/dev/null 2>&1; then
     ln -sf "$HOME/.dotfiles/starship/starship.toml" "$HOME/.config"
 fi
 
-# WezTerm
-if command -v wezterm >/dev/null 2>&1; then
-    mkdir -p "$HOME/.config/wezterm/colors"
-    ln -sf "$HOME/.dotfiles/wezterm/.wezterm.lua" "$HOME"
-fi
-
-# Update Dracula theme for WezTerm
-cd "$HOME/.config/wezterm/colors/"
-curl -O https://raw.githubusercontent.com/dracula/wezterm/refs/heads/main/dracula.toml
-cd - > /dev/null
-
 # git config
 if [ -f "$HOME/.dotfiles/git/.gitconfig" ]; then
     ln -sf "$HOME/.dotfiles/git/.gitconfig" "$HOME"

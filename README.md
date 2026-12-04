@@ -5,7 +5,7 @@ This repository includes configuration for:
 - [Homebrew](https://brew.sh/) - Package manager for macOS
 - [zinit](https://github.com/zdharma-continuum/zinit) - Flexible Zsh plugin manager (loads OhMyZsh snippets)
 - [Starship](https://starship.rs/) - Minimal, blazing-fast, and infinitely customizable prompt for any shell
-- [WezTerm](https://wezterm.org/) - GPU-accelerated cross-platform terminal emulator and multiplexer
+- [Rex](https://www.superlogical.com/rex) - Terminal multiplexer with persistent sessions
 - [Claude Code](https://code.claude.com/docs) - Anthropic's CLI for Claude
 
 ## Installation
@@ -47,12 +47,9 @@ The dotfiles include:
 
 The prompt is configured via `starship.toml` which is symlinked to `~/.config/starship.toml`.
 
-### WezTerm
+### Rex
 
-Terminal configuration in `.wezterm.lua` includes:
-
-- [Dracula theme](https://draculatheme.com/) installation
-- Custom key mappings and configuration
+App settings live in `rex/com.superlogical.rex.plist`, imported with `defaults import` during install. Refresh the snapshot with `rex/export.sh`.
 
 ### Git Configuration
 

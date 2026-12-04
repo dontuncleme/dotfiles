@@ -28,10 +28,10 @@ cask "obsidian"
 cask "orbstack"
 cask "pixelsnap"
 cask "rectangle"
+cask "rex-app"
 cask "spotify"
 cask "telegram"
 cask "visual-studio-code"
-cask "wezterm"
 cask "xykong/tap/flux-markdown"
 
 mas "1Password for Safari", id: 1569813296
