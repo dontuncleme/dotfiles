@@ -28,6 +28,13 @@ rm -rf "$HOME/.claude/skills" "$HOME/.claude/commands" "$HOME/.claude/rules"
 ln -sfn "$HOME/.dotfiles/claude/skills" "$HOME/.claude/skills"
 ln -sfn "$HOME/.dotfiles/claude/commands" "$HOME/.claude/commands"
 ln -sfn "$HOME/.dotfiles/claude/rules" "$HOME/.claude/rules"
+# Third-party skills are gitignored: the skills CLI installs them to ~/.agents/skills and links them into ~/.claude/skills.
+# npx needs node, and nvm only gives one after it is sourced here and a version is installed.
+export NVM_DIR="$HOME/.nvm"
+mkdir -p "$NVM_DIR"
+. /opt/homebrew/opt/nvm/nvm.sh
+nvm install --lts
+npx -y skills add emilkowalski/skills -g -a claude-code -y
 
 # Rex: app settings (refresh the snapshot with rex/export.sh)
 defaults import com.superlogical.rex "$HOME/.dotfiles/rex/com.superlogical.rex.plist"

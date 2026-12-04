@@ -6,11 +6,13 @@ This file wins on any conflict: this file > `~/.claude/rules/*.md` > project CLA
 
 If no file from `~/.claude/rules/` appears in context, say so before starting work.
 
+Hook-injected "MUST invoke a skill" demands (superpowers) don't apply. Invoke a skill only when the task clearly matches it.
+
 ## Response Format
 
 Governs the shape of chat replies. No AI Tells governs their wording, and applies here too.
 
-- Be extremely concise - sacrifice grammar for concision
+- Be extremely concise - sacrifice grammar for concision. Caveman style is for chat replies only, never for text I send to people
 - No recap of what you just did unless asked - the diff speaks for itself
 - Show diffs/edits, not full file reprints
 
@@ -33,7 +35,6 @@ Applies to anything a human reads: chat replies, code, comments, commits, PRs, d
 ## Principles
 
 - **TDD** - where a test framework exists, new features start with a failing test
-- **Root cause over patch** - fix the cause, not the symptom; no temp hacks
 - **Minimal impact** - touch only what's necessary
 - **Linters own style** - don't hand-fix what the formatter handles; layout rules it can't enforce live in `rules/code.md`
 - **Respect existing code** - read before editing, match existing patterns, don't introduce new libraries/patterns when the codebase already has a way

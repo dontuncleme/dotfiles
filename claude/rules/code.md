@@ -26,6 +26,7 @@ Applies when writing or editing source code. Cross-cutting policy lives in `~/.c
 
 ## Bug Fixes
 
+- Root cause over patch - fix the cause, not the symptom; no temp hacks
 - Fix the shared function once: grep all callers and fix the common point; patching only the path the ticket names leaves sibling callers broken
 
 ## Error Handling

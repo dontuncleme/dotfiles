@@ -13,12 +13,13 @@
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git show:*)",
-      "Bash(git branch:*)",
+      "Bash(git branch)",
+      "Bash(git branch --list:*)",
+      "Bash(git branch --show-current)",
       "Bash(ls:*)",
       "Bash(cat:*)",
       "Bash(grep:*)",
       "Bash(rg:*)",
-      "Bash(find:*)",
       "Bash(fd:*)",
       "Bash(head:*)",
       "Bash(tail:*)",
@@ -62,8 +63,8 @@
     "caveman@caveman": true,
     "superpowers@claude-plugins-official": true,
     "playwright@claude-plugins-official": true,
-    "andrej-karpathy-skills@karpathy-skills": true,
-    "swift-lsp@claude-plugins-official": true
+    "swift-lsp@claude-plugins-official": true,
+    "humanizer@humanizer": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -72,10 +73,10 @@
         "repo": "JuliusBrussee/caveman"
       }
     },
-    "karpathy-skills": {
+    "humanizer": {
       "source": {
         "source": "github",
-        "repo": "multica-ai/andrej-karpathy-skills"
+        "repo": "blader/humanizer"
       }
     }
   },
