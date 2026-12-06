@@ -1,6 +1,6 @@
 # RTK - Rust Token Killer
 
-Token-optimized CLI proxy (60-90% savings on dev operations). A PreToolUse hook rewrites supported commands automatically (`git status` -> `rtk git status`) - never prefix commands yourself.
+CLI proxy that trims command output to save tokens. A PreToolUse hook rewrites supported commands automatically (`git status` -> `rtk git status`) - never prefix commands yourself.
 
 ## Meta Commands (use rtk directly)
 

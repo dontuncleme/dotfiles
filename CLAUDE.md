@@ -2,7 +2,7 @@
 
 ## Overview
 
-macOS dotfiles repo. Configs for Homebrew, Zsh (zinit + OhMyZsh snippets), Starship prompt, Rex terminal, Git, and Claude. All managed via symlinks.
+macOS dotfiles repo. Configs for Homebrew, Zsh (zinit + OhMyZsh snippets), Starship prompt, Rex terminal, Git, and Claude. Symlinked into place, except the Brewfile (used in place) and Rex settings (imported with `defaults import`).
 
 ## Commands
 
