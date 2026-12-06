@@ -27,6 +27,14 @@
       "Bash(which:*)",
       "Bash(brew list:*)",
       "Bash(brew info:*)"
+    ],
+    "deny": [
+      "mcp__n8n__install_community_node",
+      "mcp__n8n__archive_workflow",
+      "mcp__n8n__publish_workflow",
+      "mcp__n8n__unpublish_workflow",
+      "mcp__n8n__delete_data_table_column",
+      "mcp__n8n__execute_workflow"
     ]
   },
   "hooks": {
@@ -83,5 +91,10 @@
   "effortLevel": "high",
   "awaySummaryEnabled": false,
   "tui": "fullscreen",
-  "theme": "dark-ansi"
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
+  "theme": "dark-ansi",
+  "voiceEnabled": true
 }

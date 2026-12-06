@@ -1,13 +1,39 @@
-#!/bin/bash
+#!/bin/sh
 input=$(cat)
 
-MODEL=$(echo "$input" | jq -r '.model.display_name')
-FIVE_H=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
-WEEK=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
-PCT=$(echo "$input" | jq -r '.context_window.used_percentage // 0' | cut -d. -f1)
+dir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd')
+root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || echo "$dir")
+branch=$(git -C "$dir" branch --show-current 2>/dev/null)
+stat=$(git -C "$dir" diff HEAD --shortstat 2>/dev/null)
+added=$(echo "$stat" | sed -n 's/.* \([0-9]*\) insertion.*/\1/p')
+removed=$(echo "$stat" | sed -n 's/.* \([0-9]*\) deletion.*/\1/p')
 
-LIMITS=""
-[ -n "$FIVE_H" ] && LIMITS="5h: $(printf '%.0f' "$FIVE_H")%"
-[ -n "$WEEK" ] && LIMITS="${LIMITS:+$LIMITS }| 7d: $(printf '%.0f' "$WEEK")%"
+echo "$input" | jq -r --arg name "$(basename "$root")" --arg branch "$branch" --argjson added "${added:-0}" --argjson removed "${removed:-0}" '
+  def tint($code; $text): "\u001b[\($code)m\($text)\u001b[0m";
+  def paint($pct; $label; $text):
+    tint(1; $label) + " " + (
+      if $pct >= 90 then tint(31; $text)
+      elif $pct >= 70 then tint(33; $text)
+      else $text end);
+  def part($n; $unit): if $n > 0 then " \($n)\($unit)" else "" end;
+  def span: if . < 3600 then "\(. / 60 | floor)m"
+    elif . < 86400 then "\(. / 3600 | floor)h\(part(. % 3600 / 60 | floor; "m"))"
+    else "\(. / 86400 | floor)d\(part(. % 86400 / 3600 | floor; "h"))" end;
+  def tokens: if . >= 1000000 then "\(. / 100000 | round / 10)M" else "\(. / 1000 | round)K" end;
+  def limit($label; $w): if $w.used_percentage == null then empty else
+    ($w.used_percentage | round) as $p
+    | paint($p; "\($label):"; "\($p)%\(if $w.resets_at then " (\([$w.resets_at - now, 0] | max | floor | span))" else "" end)") end;
+  def money: (. * 100 | round) as $c | "$\($c / 100 | floor).\(if $c % 100 < 10 then "0" else "" end)\($c % 100)";
 
-[ -n "$LIMITS" ] && echo "$MODEL | $LIMITS | ctx: ${PCT}%" || echo "$MODEL | ctx: ${PCT}%"
+  (.context_window.used_percentage // 0) as $used
+  | (.context_window.context_window_size // 0) as $size
+  | (.cost // {}) as $cost
+  | [ tint(1; .model.display_name),
+      (tint(36; $name) + (if $branch != "" then " " + tint(32; "⎇ \($branch)") else "" end)),
+      limit("5h"; .rate_limits.five_hour // {}),
+      limit("7d"; .rate_limits.seven_day // {}),
+      paint($used; "ctx:"; "\($size * $used / 100 | tokens)/\($size | tokens) \($used | floor)%"),
+      (tint(94; "\($cost.total_cost_usd // 0 | money) \(($cost.total_duration_ms // 0) / 1000 | floor | span)")
+        + (if $added + $removed > 0
+          then " \(tint(32; "+\($added)"))/\(tint(31; "-\($removed)"))" else "" end))
+    ] | join(tint(2; " | "))'
