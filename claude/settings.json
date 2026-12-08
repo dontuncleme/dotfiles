@@ -72,7 +72,9 @@
     "superpowers@claude-plugins-official": true,
     "playwright@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
-    "humanizer@humanizer": true
+    "humanizer@humanizer": true,
+    "1password-developer-tools@anthropic-plugin-directory": true,
+    "i-have-adhd@i-have-adhd": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -86,9 +88,20 @@
         "source": "github",
         "repo": "blader/humanizer"
       }
+    },
+    "i-have-adhd": {
+      "source": {
+        "source": "github",
+        "repo": "ayghri/i-have-adhd"
+      }
     }
   },
   "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    }
+  },
   "awaySummaryEnabled": false,
   "tui": "fullscreen",
   "voice": {
