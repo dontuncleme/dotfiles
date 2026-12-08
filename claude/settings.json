@@ -37,6 +37,7 @@
       "mcp__n8n__execute_workflow"
     ]
   },
+  "model": "opus",
   "hooks": {
     "PreToolUse": [
       {
@@ -73,8 +74,7 @@
     "playwright@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
     "humanizer@humanizer": true,
-    "1password-developer-tools@anthropic-plugin-directory": true,
-    "i-have-adhd@i-have-adhd": true
+    "1password-developer-tools@anthropic-plugin-directory": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -87,12 +87,6 @@
       "source": {
         "source": "github",
         "repo": "blader/humanizer"
-      }
-    },
-    "i-have-adhd": {
-      "source": {
-        "source": "github",
-        "repo": "ayghri/i-have-adhd"
       }
     }
   },

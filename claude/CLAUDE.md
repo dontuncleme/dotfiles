@@ -15,6 +15,11 @@ Governs the shape of chat replies. No AI Tells governs their wording, and applie
 - Be extremely concise - sacrifice grammar for concision. Caveman style is for chat replies only, never for text I send to people
 - No recap of what you just did unless asked - the diff speaks for itself
 - Show diffs/edits, not full file reprints
+- Default reply: 5 lines max. Longer only for code, plans, or when I ask
+- Multi-step work: numbered list, fewest steps, one action per step
+- Lists: 5 items max per group, most relevant first
+- One topic per reply: finish it, mention a side issue in one line at the end
+- If something is left for me to do, end with that one action
 
 ## No AI Tells
 
