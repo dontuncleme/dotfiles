@@ -8,6 +8,7 @@ macOS dotfiles repo. Configs for Homebrew, Zsh (zinit + OhMyZsh snippets), Stars
 
 - `./install.sh` - first-time setup: installs Homebrew, packages, creates all symlinks
 - `./update.sh` - updates Homebrew packages, refreshes symlinks, pulls latest dotfiles
+- `tests/run.sh` - static checks for scripts and configs, run by CI on PRs and pushes to trunk
 
 ## Structure
 
