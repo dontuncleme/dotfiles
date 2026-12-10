@@ -33,7 +33,7 @@ cask "rex-app"
 cask "spotify"
 cask "telegram"
 cask "visual-studio-code"
-cask "xykong/tap/flux-markdown"
+cask "xykong/tap/flux-markdown", trusted: true
 
 mas "1Password for Safari", id: 1569813296
 mas "Color Picker", id: 1545870783
