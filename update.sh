@@ -37,4 +37,4 @@ if [ -f "$HOME/.dotfiles/claude/CLAUDE.md" ]; then
 fi
 
 # Update dotfiles repository
-git pull origin $(git rev-parse --abbrev-ref HEAD)
+git pull origin "$(git rev-parse --abbrev-ref HEAD)"

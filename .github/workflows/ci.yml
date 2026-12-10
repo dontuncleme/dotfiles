@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [trunk]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: brew install shellcheck
+
+      - name: Shellcheck
+        run: shellcheck --severity=warning install.sh update.sh rex/export.sh claude/statusline-command.sh tests/run.sh
+
+      - name: Tests
+        run: tests/run.sh
