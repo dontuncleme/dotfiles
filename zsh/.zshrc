@@ -68,41 +68,12 @@ alias oo="open ."
 alias ls='ls --color'
 alias c='clear'
 
-# branch that merged work lands in: origin/develop if the repo has one, else the remote default
-_merged_target() {
-	git rev-parse -q --verify refs/remotes/origin/develop >/dev/null && echo origin/develop && return
-	git symbolic-ref -q --short refs/remotes/origin/HEAD && return
-	echo "No origin/develop or origin/HEAD (run: git remote set-head origin -a)" >&2
-	return 1
-}
-
-# gbc used to be an alias, and a live shell re-sourcing this file would expand it in the definition below
-unalias gbc 2>/dev/null
-
-# gbc: delete local branches already merged into the target branch
-# * marks the current branch, + one checked out in another worktree
-gbc() {
-	local base
-	git fetch --prune origin || return 1
-	base=$(_merged_target) || return 1
-	git branch --merged "$base" | grep -vE '^[*+]' | sed 's/^ *//' | grep -vE '^(develop|master|main)$' | grep -vE '^release' | grep -vxF "${base#origin/}" | xargs -r git branch -d
-}
-
-# gbcr: same on the shared remote. -n lists without deleting, otherwise it asks first
-gbcr() {
-	local branches base reply
-	git fetch --prune origin || return 1
-	base=$(_merged_target) || return 1
-	branches=$(git branch -r --merged "$base" --format='%(refname:short)' | sed 's|^origin/||' | grep -vE '^(origin|HEAD|develop|master|main)$' | grep -vE '^release' | grep -vxF "${base#origin/}")
-	if [ -z "$branches" ]; then
-		echo "Nothing merged to delete"
-		return 0
-	fi
-	echo "$branches"
-	[ "$1" = -n ] && return 0
-	echo
-	read "reply?Delete these ${#${(f)branches}} branches on origin? [y/N] "
-	[ "$reply" = y ] && echo "$branches" | xargs -r git push origin --delete
+# functions
+() {
+	local file
+	for file in "$HOME"/.dotfiles/zsh/functions/*.zsh(N); do
+		source "$file"
+	done
 }
 
 # private
