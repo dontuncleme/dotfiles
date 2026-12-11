@@ -30,6 +30,7 @@ Each tool gets its own directory with config files that get symlinked to their e
 
 ## Key details
 
+- `zsh/functions/*.zsh` are not symlinked: `.zshrc` sources every file there straight from the repo, so a new file loads with no other change
 - `zsh/.private.zsh` is gitignored - private env vars/secrets go there (`.private.zsh.default` is the template)
 - Git identity is gitignored: `.gitconfig` unconditionally includes `git/config-local.inc` (per-folder `includeIf` rules), which points to `git/config-personal.inc` / `git/config-work.inc`. Each has a `.default` template to copy and fill on a new machine
 - Zsh plugin manager is zinit (not OhMyZsh directly), but loads OMZL/OMZP snippets

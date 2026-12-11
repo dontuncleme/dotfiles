@@ -3,8 +3,8 @@
 This repository includes configuration for:
 
 - [Homebrew](https://brew.sh/) - Package manager for macOS
-- [zinit](https://github.com/zdharma-continuum/zinit) - Flexible Zsh plugin manager (loads OhMyZsh snippets)
-- [Starship](https://starship.rs/) - Minimal, blazing-fast, and infinitely customizable prompt for any shell
+- [zinit](https://github.com/zdharma-continuum/zinit) - Zsh plugin manager (loads OhMyZsh snippets)
+- [Starship](https://starship.rs/) - Shell prompt
 - [Rex](https://www.superlogical.com/rex) - Terminal multiplexer with persistent sessions
 - [Claude Code](https://code.claude.com/docs) - Anthropic's CLI for Claude
 
@@ -24,36 +24,44 @@ Run the installation script:
 
 ## Updating
 
-To update all managed tools, configs, and symlinks after initial install, use:
+`update.sh` upgrades the Homebrew packages, refreshes the symlinks and pulls the latest dotfiles:
 
 ```bash
 ./update.sh
 ```
 
-## Configuration Details
+## Configuration details
 
 ### Homebrew
 
-The `Brewfile` in the `homebrew/` directory contains all the packages, casks, and apps that will be installed.
+`homebrew/Brewfile` lists every package, cask and app to install. `brew bundle` reads it straight from the repo.
 
 ### Zsh
 
-The dotfiles include:
-
 - `.zshrc` - Main Zsh configuration. Uses [zinit](https://github.com/zdharma-continuum/zinit) for plugins and OhMyZsh (OMZL/OMZP) snippets
 - `.private.zsh` - Private configuration (not tracked in git, template in `.private.zsh.default`)
+- `functions/` - Shell functions, one per `.zsh` file. `.zshrc` sources every file there, so a new one loads on the next shell start
+
+#### Functions
+
+`ytd`, `ard` and `gbcr` ask their questions in [gum](https://github.com/charmbracelet/gum) menus.
+
+- `ytd <url>` - downloads a video with yt-dlp. Defaults are the best quality, `~/Downloads` and the video's title as the file name. There's also an mp3-only option
+- `ard <url>` - the aria2 version: folder, file name and number of connections. Leave the name empty to keep the one the server sends. No torrents or magnet links
+- `gbc` - deletes local branches already merged into `origin/develop` (or the remote's default branch if there's no develop)
+- `gbcr` - does the same on origin, but you pick the branches and confirm before anything is deleted. `gbcr -n` only prints the list
 
 ### Starship
 
-The prompt is configured via `starship.toml` which is symlinked to `~/.config/starship.toml`.
+The prompt config is `starship.toml`, symlinked to `~/.config/starship.toml`.
 
 ### Rex
 
 App settings live in `rex/com.superlogical.rex.plist`, imported with `defaults import` during install. Refresh the snapshot with `rex/export.sh`.
 
-### Git Configuration
+### Git
 
-The `install.sh` script symlinks `git/.gitconfig` to `~/.gitconfig`. This file holds shared, non-sensitive Git config and includes a local, per-machine file for identity.
+`install.sh` symlinks `git/.gitconfig` to `~/.gitconfig`. It holds the shared config with nothing sensitive in it, and pulls in a per-machine file for identity.
 
 Identity (name, email, signing key) is never committed. Three gitignored files hold it, each with a `.default` template:
 
@@ -86,7 +94,7 @@ ssh-add -L | grep 'GitHub Work$' > ~/.ssh/github-work.pub
 
 The first `git fetch` in a folder pops a 1Password approval (Touch ID). Approve it once and the key stays authorized for the session.
 
-There's a catch with the green Verified badge. GitHub keeps auth keys and signing keys separate, so you have to add the same public key a second time, this time as a Signing Key (Settings > SSH and GPG keys > New SSH key, then pick Key type: Signing Key). Skip that and every commit shows up as Unverified, even though it's signed. Grab a key with:
+GitHub keeps auth keys and signing keys separate, so for the green Verified badge you have to add the same public key a second time, as a Signing Key (Settings > SSH and GPG keys > New SSH key, then pick Key type: Signing Key). Skip that and every commit shows up as Unverified, even though it's signed. Grab a key with:
 
 ```bash
 pbcopy < ~/.ssh/github-personal.pub
@@ -97,6 +105,6 @@ pbcopy < ~/.ssh/github-personal.pub
 - `CLAUDE.md` - global instructions, symlinked to `~/.claude/CLAUDE.md`
 - `settings.json` - model, enabled plugins, marketplace sources, statusline config
 - `statusline-command.sh` - custom status bar showing model, rate limits, context %
-- `skills/`, `commands/` - directory symlinks so repo skills/commands show up in `~/.claude`
+- `skills/`, `commands/`, `rules/` - directory symlinks, so anything added here shows up in `~/.claude`
 
 On a fresh machine, plugins listed in `settings.json` may need manual install via `claude plugins install <name>` if Claude Code doesn't auto-install them.

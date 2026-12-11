@@ -92,7 +92,9 @@ for script in install.sh update.sh rex/export.sh; do
     check "bash syntax: $script" bash -n "$script"
 done
 check "sh syntax: claude/statusline-command.sh" sh -n claude/statusline-command.sh
-check "zsh syntax: zsh/.zshrc" zsh -n zsh/.zshrc
+for file in zsh/.zshrc zsh/functions/*.zsh; do
+    check "zsh syntax: $file" zsh -n "$file"
+done
 
 check "json: claude/settings.json" jq empty claude/settings.json
 check "plist: rex/com.superlogical.rex.plist" plutil -lint rex/com.superlogical.rex.plist
