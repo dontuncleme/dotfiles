@@ -74,7 +74,8 @@
     "playwright@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
     "humanizer@humanizer": true,
-    "1password-developer-tools@anthropic-plugin-directory": true
+    "1password-developer-tools@anthropic-plugin-directory": true,
+    "mex@mex": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -87,6 +88,12 @@
       "source": {
         "source": "github",
         "repo": "blader/humanizer"
+      }
+    },
+    "mex": {
+      "source": {
+        "source": "github",
+        "repo": "evilmartians/martian-explainer"
       }
     }
   },
