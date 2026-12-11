@@ -20,15 +20,19 @@ gbc() {
 
 # gbcr: same on the shared remote. -n lists without deleting, otherwise you pick which ones to delete and confirm
 gbcr() {
-	local branches base
+	local branches base noun=branches
 	local -a picked
+
 	git fetch --prune origin || return 1
 	base=$(_merged_target) || return 1
 	branches=$(git branch -r --merged "$base" --format='%(refname:short)' | sed 's|^origin/||' | grep -vE '^(origin|HEAD|develop|master|main)$' | grep -vE '^release' | grep -vxF "${base#origin/}")
+
 	if [ -z "$branches" ]; then
 		echo "Nothing merged to delete"
+
 		return 0
 	fi
+
 	if [ "$1" = -n ]; then
 		echo "$branches"
 
@@ -37,5 +41,7 @@ gbcr() {
 
 	picked=(${(f)"$(gum choose --no-limit --selected '*' --header "Branches to delete on origin" ${(f)branches})"}) || return
 	(( ${#picked} )) || return 0
-	gum confirm --default=false "Delete ${#picked} branches on origin?" && git push origin --delete "${picked[@]}"
+	(( ${#picked} == 1 )) && noun=branch
+
+	gum confirm --default=false "Delete ${#picked} $noun on origin?" && git push origin --delete "${picked[@]}"
 }
