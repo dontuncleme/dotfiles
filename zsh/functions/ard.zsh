@@ -21,5 +21,6 @@ ard() {
 
 	[[ -n $name ]] && out=(-o "$name")
 
-	aria2c -x "$connections" -s "$connections" -d "${dir/#\~/$HOME}" "${out[@]}" "$url"
+	# a plain link can still serve a .torrent or metalink file, and aria2 would start a BitTorrent download from it
+	aria2c --follow-torrent=false --follow-metalink=false -x "$connections" -s "$connections" -d "${dir/#\~/$HOME}" "${out[@]}" "$url"
 }
