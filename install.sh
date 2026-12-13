@@ -35,6 +35,7 @@ mkdir -p "$NVM_DIR"
 . /opt/homebrew/opt/nvm/nvm.sh
 nvm install --lts
 npx -y skills add emilkowalski/skills -g -a claude-code -y
+npx -y skills add mattpocock/skills -g -a claude-code -y -s diagnosing-bugs grilling
 
 # Rex: app settings (refresh the snapshot with rex/export.sh)
 defaults import com.superlogical.rex "$HOME/.dotfiles/rex/com.superlogical.rex.plist"
