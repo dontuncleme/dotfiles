@@ -16,6 +16,10 @@ ln -sf "$HOME/.dotfiles/starship/starship.toml" "$HOME/.config"
 # git config
 ln -sf "$HOME/.dotfiles/git/.gitconfig" "$HOME"
 
+# rtk: keeps the git and gh commands that /ship runs out of its rewrites
+mkdir -p "$HOME/Library/Application Support/rtk"
+ln -sf "$HOME/.dotfiles/rtk/config.toml" "$HOME/Library/Application Support/rtk/config.toml"
+
 # Claude
 curl -fsSL https://claude.ai/install.sh | bash
 mkdir -p "$HOME/.claude"
@@ -35,6 +39,7 @@ mkdir -p "$NVM_DIR"
 . /opt/homebrew/opt/nvm/nvm.sh
 nvm install --lts
 npx -y skills add emilkowalski/skills -g -a claude-code -y
+npx -y skills add mattpocock/skills -g -a claude-code -y -s diagnosing-bugs grilling
 
 # Rex: app settings (refresh the snapshot with rex/export.sh)
 defaults import com.superlogical.rex "$HOME/.dotfiles/rex/com.superlogical.rex.plist"

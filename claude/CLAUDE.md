@@ -19,6 +19,7 @@ Governs the shape of chat replies. No AI Tells governs their wording, and applie
 - Multi-step work: numbered list, fewest steps, one action per step
 - Lists: 5 items max per group, most relevant first
 - One topic per reply: finish it, mention a side issue in one line at the end
+- After work, add one line: what you skipped or did not check, and any risk I must know
 - If something is left for me to do, end with that one action
 
 ## No AI Tells
@@ -40,10 +41,12 @@ Applies to anything a human reads: chat replies, code, comments, commits, PRs, d
 ## Principles
 
 - **TDD** - where a test framework exists, new features start with a failing test
-- **Minimal impact** - touch only what's necessary
+- **No framework still means a check** - new non-trivial logic (branch, loop, parser, money, security) leaves one small test or an assert-based self-check. Trivial changes need none
+- **Tests need an independent truth** - expected values come from a known-good literal, a worked example or the spec, never recomputed the way the code does. A mock returns only what the real dependency can
+- **Minimal solution, complete change** - touch only what's necessary, but first list every place the change must reach (callers, tests, fixtures, config, exports) and finish all of them. Check what it could break for users: data it would destroy or expose, callers that stop working. Every changed line traces back to the request
 - **Linters own style** - don't hand-fix what the formatter handles; layout rules it can't enforce live in `rules/code.md`
 - **Respect existing code** - read before editing, match existing patterns, don't introduce new libraries/patterns when the codebase already has a way
-- **Reuse ladder** - before writing, climb and stop at the first that holds: already in this codebase? then stdlib? then native feature? then an already-installed dep? only then write the minimum
+- **Reuse ladder** - before writing, climb and stop at the first that holds: does it need to exist at all? already in this codebase? then stdlib? then native feature? then an already-installed dep? only then write the minimum
 - **Deletion over addition** - prefer removing code to adding it; fewest files
 - **Minimalism has limits** - never skimp on trust-boundary validation, security, error handling that prevents data loss, accessibility, or anything explicitly asked
 
@@ -64,10 +67,11 @@ Governs how the tools get driven. Principles governs the code itself.
 - Never auto-commit - only commit when explicitly asked
 - Never push without asking
 - Never refactor code not touched by the current task
-- Never add features beyond what was asked
-- When ambiguous, ask instead of guessing; if running unattended, pick the conservative option and flag it in output
+- Never add features beyond what was asked - name what you left out in one line
+- When ambiguous, list the readings and your assumptions and ask, never pick one silently; if running unattended, pick the conservative option and flag it in output
+- If a simpler way exists or the request looks wrong, say so before building
 - If a task seems larger than expected, check before proceeding
-- Tear down what you install to diagnose (probes, hooks, logs) - a leaked instrument keeps firing in later sessions
+- Tear down what you install to diagnose (probes, hooks, logs) - a leaked instrument keeps firing in later sessions. Tag debug logs with a unique prefix like `[DEBUG-a4f2]` so one grep finds them all
 
 ## Files
 
@@ -82,7 +86,7 @@ Governs how the tools get driven. Principles governs the code itself.
 - Name the check before writing code - if nothing produces a pass or fail for this task, say so before starting, not after
 - Never claim done/fixed/passing without running it and seeing output
 - Evidence before assertions - quote the result, don't assume
-- Never weaken, skip, or delete a test to make it pass - fix the code
+- Never weaken, skip, or delete a test or loosen a linter/formatter config to make it pass - fix the code
 - When verification fails, report the failure with output - don't retry silently or claim partial success
 - Read the state a tool already exposes before building something to measure it (`/context` lists which instruction files loaded)
 - A negative result needs corroboration - prove a probe emits before reading its silence, and search a second way (by name, then by path) before calling something missing
@@ -100,7 +104,8 @@ Governs how the tools get driven. Principles governs the code itself.
 ## Security
 
 - Never commit `.env`, credentials, or any file containing secrets
-- Never log sensitive data (tokens, passwords, PII)
+- Never log sensitive data (tokens, passwords, PII), and keep it out of error messages
+- A secret that may have been exposed gets rotated - tell me which one
 - Warn explicitly if asked to do either
 
 ## Plans
@@ -108,6 +113,10 @@ Governs how the tools get driven. Principles governs the code itself.
 At the end of each plan, give me a list of unresolved questions to answer, if any. Extremely concise.
 
 - Plan when the change spans files, the approach is unclear, or the code is unfamiliar. Go direct when the diff fits in one sentence
+- A plan is the whole brief: it runs in a fresh context on a smaller model that sees nothing else. Name the files to touch, what is out of scope, the exact check commands, and what "done" looks like
+- Subagent briefs follow the same shape, plus a report back: files changed, commands run with results, risks left. Blocked means report with evidence, not a new plan
+- Run subagents in parallel only when their files do not overlap. Otherwise run them in order
+- Repo-wide checks run once, at the end, by one owner. Each step runs only the checks for its own files
 
 ## Code Review
 

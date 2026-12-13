@@ -103,8 +103,9 @@ pbcopy < ~/.ssh/github-personal.pub
 ### Claude Code
 
 - `CLAUDE.md` - global instructions, symlinked to `~/.claude/CLAUDE.md`
-- `settings.json` - model, enabled plugins, marketplace sources, statusline config
+- `settings.json` - model, permissions (secrets denied, commit/push ask first), Bash sandbox, hooks, enabled plugins, marketplace sources, statusline config
 - `statusline-command.sh` - custom status bar showing model, rate limits, context %
+- `hooks/` - a secret scan before each edit and a commit message check before each commit. Formatter, AI-tells and skipped-test checks run after each edit, and checks at the end of each reply for leftover tagged debug logs, too many new comments, and code changed with no test or build run after it. `settings.json` calls them straight from the repo, no symlink
 - `skills/`, `commands/`, `rules/` - directory symlinks, so anything added here shows up in `~/.claude`
 
 On a fresh machine, plugins listed in `settings.json` may need manual install via `claude plugins install <name>` if Claude Code doesn't auto-install them.
