@@ -28,7 +28,7 @@ echo "$input" | jq -r --arg name "$(basename "$root")" --arg branch "$branch" --
   (.context_window.used_percentage // 0) as $used
   | (.context_window.context_window_size // 0) as $size
   | (.cost // {}) as $cost
-  | [ tint(1; .model.display_name),
+  | [ tint(1; .model.display_name) + (if .effort.level then " " + tint(2; .effort.level) else "" end),
       (tint(36; $name) + (if $branch != "" then " " + tint(32; "⎇ \($branch)") else "" end)),
       limit("5h"; .rate_limits.five_hour // {}),
       limit("7d"; .rate_limits.seven_day // {}),

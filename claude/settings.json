@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "attribution": {
     "commit": "",
     "pr": "",
@@ -34,10 +35,55 @@
       "mcp__n8n__publish_workflow",
       "mcp__n8n__unpublish_workflow",
       "mcp__n8n__delete_data_table_column",
-      "mcp__n8n__execute_workflow"
+      "mcp__n8n__execute_workflow",
+      "Read(**/.env*)",
+      "Read(~/.ssh/**)",
+      "Read(**/.private.zsh)",
+      "Edit(~/.ssh/**)",
+      "Edit(**/.private.zsh)",
+      "Skill(caveman:investigate-first)"
+    ],
+    "ask": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(rtk git commit:*)",
+      "Bash(rtk git push:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean:*)",
+      "Bash(git branch -D:*)",
+      "Bash(git checkout .:*)",
+      "Bash(git checkout -- .:*)",
+      "Bash(git restore .:*)",
+      "Bash(rtk git reset --hard:*)",
+      "Bash(rtk git clean:*)",
+      "Bash(rtk git branch -D:*)",
+      "Bash(rtk git checkout .:*)",
+      "Bash(rtk git checkout -- .:*)",
+      "Bash(rtk git restore .:*)",
+      "Edit(**/.eslintrc*)",
+      "Edit(**/eslint.config.*)",
+      "Edit(**/.prettierrc*)",
+      "Edit(**/prettier.config.*)",
+      "Edit(**/biome.json*)",
+      "Edit(**/.swiftformat)",
+      "Edit(**/.swiftlint.yml)",
+      "Edit(**/.editorconfig)",
+      "Edit(**/.shellcheckrc)",
+      "Edit(**/ruff.toml)",
+      "Edit(**/.golangci.y*ml)",
+      "Edit(**/.rubocop.yml)",
+      "Edit(~/.claude/settings.json)",
+      "Edit(~/.dotfiles/claude/settings.json)",
+      "Edit(**/.claude/settings*.json)",
+      "Edit(~/.claude/hooks/**)",
+      "Edit(~/.dotfiles/claude/hooks/**)"
     ]
   },
-  "model": "opus",
+  "model": "opusplan",
+  "showClearContextOnPlanAccept": true,
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -46,6 +92,19 @@
           {
             "type": "command",
             "command": "rtk hook claude"
+          },
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/commit-msg.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/secrets.sh\""
           }
         ]
       }
@@ -60,6 +119,74 @@
           }
         ]
       }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title \"Claude Code\"' -e 'end run' \"$(jq -r .message)\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/format.sh\" record"
+          },
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/ai-tells.sh\""
+          },
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/comments.sh\" record"
+          },
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/verify.sh\" edit"
+          },
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/weakened-checks.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/verify.sh\" bash"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/format.sh\" run"
+          },
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/debug-probes.sh\""
+          },
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/comments.sh\" run"
+          },
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/verify.sh\" run"
+          }
+        ]
+      }
     ]
   },
   "statusLine": {
@@ -70,12 +197,14 @@
     "context7@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
     "caveman@caveman": true,
-    "superpowers@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": false,
     "playwright@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true,
     "humanizer@humanizer": true,
     "1password-developer-tools@anthropic-plugin-directory": true,
-    "mex@mex": true
+    "mex@mex": true,
+    "mex-breadcrumbs@mex": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -110,5 +239,28 @@
     "mode": "hold"
   },
   "theme": "dark-ansi",
-  "voiceEnabled": true
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true,
+    "excludedCommands": ["brew"],
+    "credentials": { "preset": "standard" },
+    "filesystem": {
+      "denyRead": [
+        "//**/.env*",
+        "//**/.private.zsh"
+      ],
+      "allowWrite": [
+        "~/Library/Application Support/rtk"
+      ]
+    },
+    "network": {
+      "allowUnixSockets": [
+        "~/Library/Application Support/rex/server.sock"
+      ],
+      "allowedDomains": [
+        "github.com",
+        "api.github.com"
+      ]
+    }
+  }
 }
