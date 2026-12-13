@@ -359,7 +359,9 @@ done
 
 check "json: claude/settings.json" jq empty claude/settings.json
 check "plist: rex/com.superlogical.rex.plist" plutil -lint rex/com.superlogical.rex.plist
-check "toml: starship/starship.toml" python3 -I -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' starship/starship.toml
+for file in starship/starship.toml rtk/config.toml; do
+    check "toml: $file" python3 -I -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' "$file"
+done
 check "gitconfig: git/.gitconfig" git config --file git/.gitconfig --list
 check "ruby syntax: homebrew/Brewfile" ruby -c homebrew/Brewfile
 for template in git/*.default; do

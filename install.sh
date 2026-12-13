@@ -16,6 +16,10 @@ ln -sf "$HOME/.dotfiles/starship/starship.toml" "$HOME/.config"
 # git config
 ln -sf "$HOME/.dotfiles/git/.gitconfig" "$HOME"
 
+# rtk: keeps the git and gh commands that /ship runs out of its rewrites
+mkdir -p "$HOME/Library/Application Support/rtk"
+ln -sf "$HOME/.dotfiles/rtk/config.toml" "$HOME/Library/Application Support/rtk/config.toml"
+
 # Claude
 curl -fsSL https://claude.ai/install.sh | bash
 mkdir -p "$HOME/.claude"

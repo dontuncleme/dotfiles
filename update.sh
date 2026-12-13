@@ -24,6 +24,12 @@ if [ -f "$HOME/.dotfiles/git/.gitconfig" ]; then
     ln -sf "$HOME/.dotfiles/git/.gitconfig" "$HOME"
 fi
 
+# rtk
+if command -v rtk >/dev/null 2>&1; then
+    mkdir -p "$HOME/Library/Application Support/rtk"
+    ln -sf "$HOME/.dotfiles/rtk/config.toml" "$HOME/Library/Application Support/rtk/config.toml"
+fi
+
 # Claude
 if [ -f "$HOME/.dotfiles/claude/CLAUDE.md" ]; then
     mkdir -p "$HOME/.claude"

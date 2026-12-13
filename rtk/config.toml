@@ -1,0 +1,3 @@
+[hooks]
+# /ship and /steward only accept git and gh written out in full, so rtk must not rewrite them.
+exclude_commands = ["^git -c core\\.hooksPath=", "^gh\\s"]
