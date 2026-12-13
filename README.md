@@ -100,6 +100,10 @@ GitHub keeps auth keys and signing keys separate, so for the green Verified badg
 pbcopy < ~/.ssh/github-personal.pub
 ```
 
+### rtk
+
+`rtk/config.toml` is symlinked to `~/Library/Application Support/rtk/config.toml`. It keeps `git` and `gh` commands out of rtk's rewrites, because `/ship` and `/steward` only accept them written out in full.
+
 ### Claude Code
 
 - `CLAUDE.md` - global instructions, symlinked to `~/.claude/CLAUDE.md`

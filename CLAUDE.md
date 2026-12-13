@@ -20,6 +20,7 @@ Each tool gets its own directory with config files that get symlinked to their e
 | `zsh/` | `.zshrc` | `~/` |
 | `starship/` | `starship.toml` | `~/.config/` |
 | `git/` | `.gitconfig` | `~/` |
+| `rtk/` | `config.toml` | `~/Library/Application Support/rtk/` |
 | `claude/` | `CLAUDE.md` | `~/.claude/CLAUDE.md` |
 | `claude/` | `settings.json` | `~/.claude/settings.json` |
 | `claude/` | `statusline-command.sh` | `~/.claude/statusline-command.sh` |
