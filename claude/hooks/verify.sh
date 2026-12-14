@@ -1,6 +1,6 @@
 #!/bin/sh
 # Asks for a check when a reply changed code but ran no test, build or lint after the last change.
-# A code edit leaves a mark file, a check command removes it, and Stop blocks once if it is still there.
+# post-edit.sh leaves a mark file on a code edit, a check command removes it, and Stop blocks once if it is still there.
 input=$(cat)
 session=$(printf '%s' "$input" | jq -r '.session_id')
 mark="${TMPDIR:-/tmp}/claude-unverified-$session"
@@ -19,13 +19,6 @@ is_check() {
 }
 
 case "$1" in
-    edit)
-        case "$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty')" in
-            *.js | *.jsx | *.ts | *.tsx | *.mjs | *.cjs | *.vue | *.svelte | *.swift | *.go | *.rs | *.java | *.kt | *.c | *.h | *.cc | *.cpp | *.hpp | *.cs | *.scala | *.dart | *.php | *.py | *.rb | *.pl | *.sh | *.bash | *.zsh | *.lua | *.sql)
-                : >"$mark"
-                ;;
-        esac
-        ;;
     bash)
         # PostToolUse only fires for a command that succeeded. A failing check goes to PostToolUseFailure and keeps the mark.
         printf '%s' "$input" | jq -r '.tool_input.command' | is_check && rm -f "$mark"

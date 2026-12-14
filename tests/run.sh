@@ -4,6 +4,11 @@ cd "$(dirname "$0")/.." || exit 1
 
 failed=0
 
+# mktemp -d with no template ignores $TMPDIR on macOS, which breaks the checks inside a sandbox.
+tmpdir() {
+    mktemp -d "${TMPDIR:-/tmp}/dotfiles-test.XXXXXX"
+}
+
 check() {
     local name=$1 output
     shift
@@ -32,7 +37,15 @@ link_sources_exist() {
 
 # update.sh skips the Rex import on purpose, everything else should match.
 scripts_link_same_files() {
-    diff <(linked_paths install.sh | grep -v '^rex/') <(linked_paths update.sh)
+    local dir status
+    dir=$(tmpdir) || return 1
+    linked_paths install.sh | grep -v '^rex/' >"$dir/install"
+    linked_paths update.sh >"$dir/update"
+    diff "$dir/install" "$dir/update"
+    status=$?
+    rm -rf "$dir"
+
+    return $status
 }
 
 # brew info fails on names that no longer exist, so renamed or removed packages show up here.
@@ -46,8 +59,11 @@ brewfile_packages_exist() {
     # brew bundle trusts entries marked "trusted: true" on install, and taps are untrusted otherwise.
     local type name
     while read -r type name; do
+        [ -n "$type" ] || continue
         brew trust "--$type" "$name" >/dev/null || return 1
-    done < <(sed -nE 's/^(brew|cask) "([^"]+)".*trusted: true.*/\1 \2/p' "$brewfile" | sed 's/^brew /formula /')
+    done <<EOF
+$(sed -nE 's/^(brew|cask) "([^"]+)".*trusted: true.*/\1 \2/p' "$brewfile" | sed 's/^brew /formula /')
+EOF
 
     brew bundle list --formula --file="$brewfile" | xargs brew info --formula >/dev/null || return 1
     brew bundle list --cask --file="$brewfile" | xargs brew info --cask >/dev/null
@@ -57,7 +73,7 @@ brewfile_packages_exist() {
 # logged to its cache dir, so give it an empty one or repeat runs pass silently.
 starship_config_known_keys() {
     local cache warnings
-    cache=$(mktemp -d)
+    cache=$(tmpdir)
     warnings=$(STARSHIP_CACHE=$cache STARSHIP_CONFIG=starship/starship.toml starship print-config 2>&1 >/dev/null | grep WARN)
     rm -rf "$cache"
 
@@ -89,7 +105,7 @@ statusline_renders() {
 }
 
 ai_tells_hook_flags() {
-    local hook=claude/hooks/ai-tells.sh
+    local hook=claude/hooks/post-edit.sh
 
     # Banned text is built from escapes so this file can be edited without tripping the hook.
     local dash=$'\xe2\x80\x94' party=$'\xf0\x9f\x8e\x89' warning=$'\xe2\x9a\xa0\xef\xb8\x8f'
@@ -125,13 +141,17 @@ ai_tells_hook_flags() {
 # The tag is split in this file ("[DEBUG''-") so the probe check does not flag the tests themselves.
 debug_probe_hook_blocks_once() {
     local hook=$PWD/claude/hooks/debug-probes.sh dir
-    dir=$(mktemp -d) || return 1
+    dir=$(tmpdir) || return 1
     git -C "$dir" init -q
     echo 'x()' >"$dir/a.js"
     git -C "$dir" add a.js
     git -C "$dir" -c user.name=t -c user.email=t@t commit -qm init
 
     echo "{\"cwd\":\"$dir\",\"stop_hook_active\":false}" | sh "$hook" || { echo "clean tree flagged"; return 1; }
+
+    mkdir -p "$dir/claude/hooks"
+    echo 'tag="[DEBUG''-"' >"$dir/claude/hooks/h.sh"
+    echo "{\"cwd\":\"$dir/claude/hooks\",\"stop_hook_active\":false}" | sh "$hook" || { echo "hook file flagged when run from its own folder"; return 1; }
 
     echo 'console.log("[DEBUG''-a4f2]", x)' >>"$dir/a.js"
     echo 'log("[DEBUG''-a4f2]")' >"$dir/new.js"
@@ -147,14 +167,14 @@ debug_probe_hook_blocks_once() {
 
 comments_hook_counts_new_comments() {
     local hook=claude/hooks/comments.sh dir
-    dir=$(mktemp -d) || return 1
-    record() { echo "{\"session_id\":\"t1\",\"tool_input\":$1}" | TMPDIR=$dir sh "$hook" record; }
+    dir=$(tmpdir) || return 1
+    record() { echo "{\"session_id\":\"t1\",\"tool_input\":$1}" | TMPDIR=$dir sh claude/hooks/post-edit.sh; }
     stop() { echo "{\"session_id\":\"t1\",\"stop_hook_active\":${1:-false}}" | TMPDIR=$dir sh "$hook" run 2>&1; }
 
-    record '{"file_path":"/x/a.js","new_string":"// one\nx()\n/* two\n * three */"}'
+    record '{"file_path":"/x/a.js","new_string":"// one\nx()\n/* two\n * three */\n// four\n// five\n// six"}'
     local errors
     errors=$(stop)
-    [ $? -eq 2 ] || { echo "3 new comments not flagged"; return 1; }
+    [ $? -eq 2 ] || { echo "6 new comments not flagged"; return 1; }
     case "$errors" in *a.js*) ;; *) echo "file not named: $errors"; return 1 ;; esac
     stop >/dev/null || { echo "queue not cleared after block"; return 1; }
 
@@ -171,7 +191,7 @@ comments_hook_counts_new_comments() {
     record '{"file_path":"/x/a.md","content":"# h1\n# h2\n# h3"}'
     stop >/dev/null || { echo "markdown headings counted as comments"; return 1; }
 
-    record '{"file_path":"/x/a.js","new_string":"// 1\n// 2\n// 3"}'
+    record '{"file_path":"/x/a.js","new_string":"// 1\n// 2\n// 3\n// 4\n// 5\n// 6"}'
     stop true >/dev/null || { echo "blocked twice in one reply"; return 1; }
     [ ! -e "$dir/claude-comments-t1" ] || { echo "queue not cleared on retry"; return 1; }
 
@@ -180,8 +200,8 @@ comments_hook_counts_new_comments() {
 
 verify_hook_wants_check_after_code_edit() {
     local hook=claude/hooks/verify.sh dir
-    dir=$(mktemp -d) || return 1
-    edit() { echo "{\"session_id\":\"t1\",\"tool_input\":{\"file_path\":\"$1\"}}" | TMPDIR=$dir sh "$hook" edit; }
+    dir=$(tmpdir) || return 1
+    edit() { echo "{\"session_id\":\"t1\",\"tool_input\":{\"file_path\":\"$1\"}}" | TMPDIR=$dir sh claude/hooks/post-edit.sh; }
     bash_ran() { echo "{\"session_id\":\"t1\",\"tool_input\":{\"command\":\"$1\"}}" | TMPDIR=$dir sh "$hook" bash; }
     stop() { echo "{\"session_id\":\"t1\",\"stop_hook_active\":${1:-false}}" | TMPDIR=$dir sh "$hook" run 2>&1; }
 
@@ -228,7 +248,7 @@ verify_hook_wants_check_after_code_edit() {
 
 # Skip and disable markers are split with '' so this file does not trip the hook itself.
 weakened_checks_hook_flags() {
-    local hook=claude/hooks/weakened-checks.sh
+    local hook=claude/hooks/post-edit.sh
 
     echo '{"tool_input":{"file_path":"/x/a.test.ts","new_string":"it.sk''ip(\"a\", f)"}}' | sh "$hook" 2>/dev/null
     [ $? -eq 2 ] || { echo "it.skip not flagged"; return 1; }
@@ -239,6 +259,20 @@ weakened_checks_hook_flags() {
     echo '{"tool_input":{"file_path":"/x/a.ts","old_string":"// eslint''-disable-next-line\nf()","new_string":"// eslint''-disable-next-line\nf(1)"}}' | sh "$hook" || { echo "marker kept from old_string flagged"; return 1; }
 
     echo '{"tool_input":{"file_path":"/x/a.test.ts","new_string":"it(\"skips nothing\", f)"}}' | sh "$hook" || { echo "clean test flagged"; return 1; }
+
+    local only='it.on''ly(\"a\", f)'
+    echo "{\"tool_input\":{\"file_path\":\"/x/a.test.ts\",\"content\":\"$only\"},\"tool_response\":{\"type\":\"update\",\"originalFile\":\"$only\"}}" | sh "$hook" || { echo "marker kept by a Write over the file flagged"; return 1; }
+    echo "{\"tool_input\":{\"file_path\":\"/x/a.test.ts\",\"content\":\"$only\"},\"tool_response\":{\"type\":\"update\"}}" | sh "$hook" || { echo "Write over an unknown old file flagged"; return 1; }
+    echo "{\"tool_input\":{\"file_path\":\"/x/a.test.ts\",\"content\":\"$only\"},\"tool_response\":{\"type\":\"create\"}}" | sh "$hook" 2>/dev/null
+    [ $? -eq 2 ] || { echo "marker in a new file not flagged"; return 1; }
+
+    local broken
+    broken=$(tmpdir) || return 1
+    cp "$hook" "$broken/post-edit.sh"
+    echo 'syntax error (' >"$broken/post-edit.pl"
+    echo '{"tool_input":{"file_path":"/x/a.ts","new_string":"x"}}' | sh "$broken/post-edit.sh" 2>/dev/null
+    [ $? -eq 1 ] || { echo "failing scanner not reported"; return 1; }
+    rm -rf "$broken"
 }
 
 secrets_hook_blocks_before_write() {
@@ -258,11 +292,15 @@ secrets_hook_blocks_before_write() {
 
     jq -n --arg t "k = sk-ant-$(printf 'a%.0s' $(seq 40))" '{tool_input:{file_path:"/x/a.ts",new_string:$t}}' | sh "$hook" 2>/dev/null
     [ $? -eq 2 ] || { echo "sk-ant key not blocked"; return 1; }
+
+    jq -n --arg c "echo $key >> config" '{tool_input:{command:$c}}' | sh "$hook" 2>/dev/null
+    [ $? -eq 2 ] || { echo "key in a Bash command not blocked"; return 1; }
+    echo '{"tool_input":{"command":"echo \"$AWS_ACCESS_KEY_ID\" | wc -c"}}' | sh "$hook" || { echo "env var in a Bash command flagged"; return 1; }
 }
 
 commit_msg_hook_checks() {
     local hook=$PWD/claude/hooks/commit-msg.sh dir out
-    dir=$(mktemp -d) || return 1
+    dir=$(tmpdir) || return 1
     git -C "$dir" init -q -b trunk
     git -C "$dir" -c user.name=t -c user.email=t@t commit -q --allow-empty -m init
     git -C "$dir" checkout -q -b feat/x
@@ -290,7 +328,7 @@ commit_msg_hook_checks() {
     [ $? -eq 2 ] || { echo "unquoted message not checked"; return 1; }
 
     local other
-    other=$(mktemp -d) || return 1
+    other=$(tmpdir) || return 1
     git -C "$other" init -q -b trunk
     out=$(run "git -C $other commit -m 'fix: x'")
     case "$out" in *'"ask"'*) ;; *) echo "-C repo on trunk not asked: $out"; return 1 ;; esac
@@ -331,13 +369,13 @@ settings_hooks_exist() {
 
 format_hook_shfmt_needs_editorconfig() {
     local hook=$PWD/claude/hooks/format.sh dir
-    dir=$(mktemp -d) || return 1
+    dir=$(tmpdir) || return 1
     mkdir "$dir/bin" "$dir/proj"
     printf '#!/bin/sh\necho "$@" >>"%s/shfmt.log"\n' "$dir" >"$dir/bin/shfmt"
     chmod +x "$dir/bin/shfmt"
     echo 'echo hi' >"$dir/proj/a.sh"
     format() {
-        echo "{\"session_id\":\"t2\",\"tool_input\":{\"file_path\":\"$dir/proj/a.sh\"}}" | PATH="$dir/bin:$PATH" TMPDIR=$dir sh "$hook" record
+        echo "{\"session_id\":\"t2\",\"tool_input\":{\"file_path\":\"$dir/proj/a.sh\"}}" | PATH="$dir/bin:$PATH" TMPDIR=$dir sh "$PWD/claude/hooks/post-edit.sh"
         echo '{"session_id":"t2"}' | PATH="$dir/bin:$PATH" TMPDIR=$dir sh "$hook" run
     }
 
@@ -353,9 +391,9 @@ format_hook_shfmt_needs_editorconfig() {
 
 format_hook_queues_until_stop() {
     local hook=claude/hooks/format.sh dir
-    dir=$(mktemp -d) || return 1
+    dir=$(tmpdir) || return 1
 
-    echo "{\"session_id\":\"t1\",\"tool_input\":{\"file_path\":\"$dir/a.txt\"}}" | TMPDIR=$dir sh "$hook" record
+    echo "{\"session_id\":\"t1\",\"tool_input\":{\"file_path\":\"$dir/a.txt\"}}" | TMPDIR=$dir sh claude/hooks/post-edit.sh
     [ -s "$dir/claude-format-t1" ] || { echo "edited file not queued"; return 1; }
 
     echo '{"session_id":"t1"}' | TMPDIR=$dir sh "$hook" run || { echo "run failed"; return 1; }
@@ -371,6 +409,7 @@ check "sh syntax: claude/statusline-command.sh" sh -n claude/statusline-command.
 for hook in claude/hooks/*.sh; do
     check "sh syntax: $hook" sh -n "$hook"
 done
+check "perl syntax: claude/hooks/post-edit.pl" perl -c claude/hooks/post-edit.pl
 for file in zsh/.zshrc zsh/functions/*.zsh; do
     check "zsh syntax: $file" zsh -n "$file"
 done

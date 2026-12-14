@@ -4,9 +4,18 @@ input=$(cat)
 dir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd')
 root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || echo "$dir")
 branch=$(git -C "$dir" branch --show-current 2>/dev/null)
-stat=$(git -C "$dir" diff HEAD --shortstat 2>/dev/null)
-added=$(echo "$stat" | sed -n 's/.* \([0-9]*\) insertion.*/\1/p')
-removed=$(echo "$stat" | sed -n 's/.* \([0-9]*\) deletion.*/\1/p')
+
+# The diff stat is the slow call in a big repo, so a result is reused for 5 seconds.
+cache="${TMPDIR:-/tmp}/claude-statusline-$(printf '%s' "$root" | tr / _)"
+now=$(date +%s)
+if [ -f "$cache" ] && [ $((now - $(stat -f %m "$cache"))) -lt 5 ]; then
+    read -r added removed <"$cache"
+elif shortstat=$(git -C "$dir" diff HEAD --shortstat 2>/dev/null); then
+    set -- $(printf '%s\n' "$shortstat" |
+        awk '{ for (i = 1; i <= NF; i++) { if ($i ~ /^insertion/) a = $(i - 1); if ($i ~ /^deletion/) d = $(i - 1) } } END { print a + 0, d + 0 }')
+    added=$1 removed=$2
+    echo "$added $removed" >"$cache"
+fi
 
 echo "$input" | jq -r --arg name "$(basename "$root")" --arg branch "$branch" --argjson added "${added:-0}" --argjson removed "${removed:-0}" '
   def tint($code; $text): "\u001b[\($code)m\($text)\u001b[0m";

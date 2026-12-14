@@ -1,11 +1,16 @@
+---
+paths:
+  - "**/*.{js,jsx,ts,tsx,mjs,cjs,swift,go,rs,java,kt,c,h,cc,cpp,hpp,cs,scala,dart,php,py,rb,pl,lua,sql,hs,vue,svelte,sh,bash,zsh,css,scss}"
+  - "**/.zshrc"
+---
+
 # Code rules
 
 Applies when writing or editing source code. Cross-cutting policy lives in `~/.claude/CLAUDE.md`.
 
 ## Comments
 
-- Default to no comment; add one only for the *why* (tradeoffs, gotchas, non-obvious constraints), never to restate code (`// increment i`). Most edits need zero new comments. I keep having to ask for this, so treat every comment you add as one to justify
-- Before finishing, reread every comment you added and delete the ones a reader could work out from the code. Keeping two good ones beats keeping six
+- Default to no comment; add one only for the *why* (tradeoffs, gotchas, non-obvious constraints), never to restate code (`// increment i`). Most edits need zero new comments
 - Write them in plain English, the way you would explain it to the colleague reading this next. No note-to-self shorthand, no noun-stacked jargon where a plain sentence works, no restating the call below in other words
 - No docstrings on self-evident functions, no section banners; never explain the same point in both the code and a test name
 - Match the tone/density of comments already in the file; keep them short, one line when possible

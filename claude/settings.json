@@ -1,5 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+  },
   "attribution": {
     "commit": "",
     "pr": "",
@@ -79,11 +82,6 @@
       "Edit(~/.dotfiles/claude/hooks/**)"
     ]
   },
-  "model": "opusplan",
-  "showClearContextOnPlanAccept": true,
-  "env": {
-    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
-  },
   "hooks": {
     "PreToolUse": [
       {
@@ -100,6 +98,10 @@
           {
             "type": "command",
             "command": "sh \"$HOME/.dotfiles/claude/hooks/bash-guard.sh\""
+          },
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/secrets.sh\""
           }
         ]
       },
@@ -124,39 +126,13 @@
         ]
       }
     ],
-    "Notification": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title \"Claude Code\"' -e 'end run' \"$(jq -r .message)\""
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit",
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$HOME/.dotfiles/claude/hooks/format.sh\" record"
-          },
-          {
-            "type": "command",
-            "command": "sh \"$HOME/.dotfiles/claude/hooks/ai-tells.sh\""
-          },
-          {
-            "type": "command",
-            "command": "sh \"$HOME/.dotfiles/claude/hooks/comments.sh\" record"
-          },
-          {
-            "type": "command",
-            "command": "sh \"$HOME/.dotfiles/claude/hooks/verify.sh\" edit"
-          },
-          {
-            "type": "command",
-            "command": "sh \"$HOME/.dotfiles/claude/hooks/weakened-checks.sh\""
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/post-edit.sh\""
           }
         ]
       },
@@ -230,6 +206,34 @@
       }
     }
   },
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true,
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "api.github.com"
+      ],
+      "allowUnixSockets": [
+        "~/Library/Application Support/rex/server.sock"
+      ]
+    },
+    "filesystem": {
+      "allowWrite": [
+        "~/Library/Application Support/rtk"
+      ],
+      "denyRead": [
+        "//**/.env*",
+        "//**/.private.zsh"
+      ]
+    },
+    "credentials": {
+      "preset": "standard"
+    },
+    "excludedCommands": [
+      "brew"
+    ]
+  },
   "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5-5": {
@@ -237,34 +241,11 @@
     }
   },
   "awaySummaryEnabled": false,
+  "showClearContextOnPlanAccept": true,
   "tui": "fullscreen",
   "voice": {
     "enabled": true,
     "mode": "hold"
   },
-  "theme": "dark-ansi",
-  "sandbox": {
-    "enabled": true,
-    "autoAllowBashIfSandboxed": true,
-    "excludedCommands": ["brew"],
-    "credentials": { "preset": "standard" },
-    "filesystem": {
-      "denyRead": [
-        "//**/.env*",
-        "//**/.private.zsh"
-      ],
-      "allowWrite": [
-        "~/Library/Application Support/rtk"
-      ]
-    },
-    "network": {
-      "allowUnixSockets": [
-        "~/Library/Application Support/rex/server.sock"
-      ],
-      "allowedDomains": [
-        "github.com",
-        "api.github.com"
-      ]
-    }
-  }
+  "theme": "dark-ansi"
 }

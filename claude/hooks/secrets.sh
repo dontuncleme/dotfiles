@@ -1,9 +1,9 @@
 #!/bin/sh
-# PreToolUse hook: blocks an Edit or Write whose text looks like a secret, before it reaches the disk.
+# PreToolUse hook: blocks an Edit, Write or Bash command whose text looks like a secret, before it runs.
 # The message names only the kind of secret, so the value never lands in the transcript twice.
 input=$(cat)
 file=$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty')
-text=$(printf '%s' "$input" | jq -r '.tool_input | .content // .new_string // ([.edits[]?.new_string] | join("\n"))')
+text=$(printf '%s' "$input" | jq -r '.tool_input | .content // .new_string // .command // ([.edits[]?.new_string] | join("\n"))')
 
 found=$(printf '%s\n' "$text" | perl -ne '
     print "private key\n" if /-----BEGIN [A-Z ]*PRIVATE KEY-----/;
@@ -16,5 +16,5 @@ found=$(printf '%s\n' "$text" | perl -ne '
 ' | sort -u | paste -sd ',' -)
 [ -z "$found" ] && exit 0
 
-echo "Blocked: the text for $file looks like it holds a secret ($found). Read it from an env var or a gitignored file instead." >&2
+echo "Blocked: ${file:-this command} looks like it holds a secret ($found). Read it from an env var or a gitignored file instead." >&2
 exit 2

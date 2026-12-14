@@ -1,7 +1,6 @@
 #!/bin/sh
-# Formats files Claude edited, once per reply. Formatting after every edit would change the file
-# under Claude's feet and break its next Edit, so PostToolUse only queues the path ("record")
-# and the Stop hook formats the queue ("run").
+# Stop hook: formats files Claude edited, once per reply. Formatting after every edit would change the file
+# under Claude's feet and break its next Edit, so post-edit.sh only queues the path.
 # Prettier only runs from the project's own node_modules, so it uses that project's version and config.
 input=$(cat)
 session=$(printf '%s' "$input" | jq -r '.session_id')
@@ -37,9 +36,6 @@ format_file() {
 }
 
 case "$1" in
-    record)
-        printf '%s' "$input" | jq -r '.tool_input.file_path // empty' >>"$queue"
-        ;;
     run)
         [ -f "$queue" ] || exit 0
         sort -u "$queue" | while read -r file; do format_file "$file"; done

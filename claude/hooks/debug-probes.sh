@@ -4,7 +4,8 @@
 input=$(cat)
 [ "$(printf '%s' "$input" | jq -r '.stop_hook_active')" = true ] && exit 0
 
-dir=$(printf '%s' "$input" | jq -r '.cwd')
+# From the repo root, untracked paths come out repo-relative like the diff, so the skip list below matches.
+dir=$(git -C "$(printf '%s' "$input" | jq -r '.cwd')" rev-parse --show-toplevel 2>/dev/null) || exit 0
 git -C "$dir" rev-parse --verify -q HEAD >/dev/null || exit 0
 
 files=$({

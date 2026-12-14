@@ -60,6 +60,7 @@ Governs how the tools get driven. Principles governs the code itself.
 - **Anchor your patterns** - a glob or regex matches more than you meant. Anchor it and test against the real tree before relying on it
 - **Two strikes means wrong approach** - after two failed attempts at the same thing, stop patching and re-approach. The context is full of failed paths by then
 - **A live process owns its config in memory** - it rewrites the whole file from that snapshot, so an outside edit is both unseen and liable to be overwritten. Restart it, and verify from a fresh process
+- **Hook feedback is a rule** - hook output (exit 2, a blocked stop) means fix the code. A clear false positive gets one line saying why, then move on, never a loop of retries
 - **Re-read, don't recall** - once a file's content has scrolled out of context, read it again instead of working from memory of it
 
 ## Boundaries
