@@ -96,6 +96,10 @@
           {
             "type": "command",
             "command": "sh \"$HOME/.dotfiles/claude/hooks/commit-msg.sh\""
+          },
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/bash-guard.sh\""
           }
         ]
       },
