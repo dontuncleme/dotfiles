@@ -41,6 +41,14 @@
       "mcp__n8n__execute_workflow",
       "Read(**/.env*)",
       "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.azure/**)",
+      "Read(~/.config/gh/hosts.yml)",
+      "Read(~/.netrc)",
+      "Read(~/.npmrc)",
+      "Read(~/.claude/.credentials.json)",
       "Read(**/.private.zsh)",
       "Edit(~/.ssh/**)",
       "Edit(**/.private.zsh)",
@@ -115,6 +123,16 @@
         ]
       }
     ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/session-end.sh\""
+          }
+        ]
+      }
+    ],
     "SessionStart": [
       {
         "hooks": [
@@ -122,6 +140,15 @@
             "type": "command",
             "command": "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'",
             "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/compact-context.sh\""
           }
         ]
       }
@@ -182,9 +209,7 @@
     "swift-lsp@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true,
     "humanizer@humanizer": true,
-    "1password-developer-tools@anthropic-plugin-directory": true,
-    "mex@mex": true,
-    "mex-breadcrumbs@mex": true
+    "1password-developer-tools@anthropic-plugin-directory": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -197,12 +222,6 @@
       "source": {
         "source": "github",
         "repo": "blader/humanizer"
-      }
-    },
-    "mex": {
-      "source": {
-        "source": "github",
-        "repo": "evilmartians/martian-explainer"
       }
     }
   },

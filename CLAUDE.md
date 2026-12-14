@@ -37,5 +37,5 @@ Each tool gets its own directory with config files that get symlinked to their e
 - Git identity is gitignored: `.gitconfig` unconditionally includes `git/config-local.inc` (per-folder `includeIf` rules), which points to `git/config-personal.inc` / `git/config-work.inc`. Each has a `.default` template to copy and fill on a new machine
 - Zsh plugin manager is zinit (not OhMyZsh directly), but loads OMZL/OMZP snippets
 - Claude plugins restore from `settings.json` (`enabledPlugins` + `extraKnownMarketplaces`) on first launch - not vendored
-- `claude/skills/` is gitignored: third-party skills (`emilkowalski/skills`) come from the `skills` CLI via `install.sh`, sources tracked in `~/.agents/.skill-lock.json`. Adding a skill source means adding a line to `install.sh`
+- `claude/skills/` is gitignored: third-party skills (`emilkowalski/skills`, plus `diagnosing-bugs` and `grilling` from `mattpocock/skills`) come from the `skills` CLI via `install.sh`, sources tracked in `~/.agents/.skill-lock.json`. Adding a skill source means adding a line to `install.sh`
 - Main branch: `trunk`

@@ -13,6 +13,8 @@ found=$(printf '%s\n' "$text" | perl -ne '
     print "Slack token\n" if /\bxox[abprs]-[A-Za-z0-9-]{10,}/;
     print "Google API key\n" if /\bAIza[\w-]{35}\b/;
     print "sk- API key\n" if /(?<![\w-])sk-(?:(?:ant|proj)-[\w-]{20,}|[A-Za-z0-9]{32,})/;
+    print "Stripe live key\n" if /(?<![A-Za-z0-9])[sr]k_live_[A-Za-z0-9]{24,}/;
+    print "npm token\n" if /\bnpm_[A-Za-z0-9]{36}\b/;
 ' | sort -u | paste -sd ',' -)
 [ -z "$found" ] && exit 0
 

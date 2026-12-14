@@ -108,8 +108,13 @@ pbcopy < ~/.ssh/github-personal.pub
 
 - `CLAUDE.md` - global instructions, symlinked to `~/.claude/CLAUDE.md`
 - `settings.json` - model, permissions (secrets denied, commit/push ask first), Bash sandbox, hooks, enabled plugins, marketplace sources, statusline config
-- `statusline-command.sh` - custom status bar showing model, rate limits, context %
-- `hooks/` - a secret scan before each edit and a commit message check before each commit. Formatter, AI-tells and skipped-test checks run after each edit, and checks at the end of each reply for leftover tagged debug logs, too many new comments, and code changed with no test or build run after it. `settings.json` calls them straight from the repo, no symlink
+- `statusline-command.sh` - status bar with the model, repo and branch, 5h and 7d rate limits, context use, session cost and the uncommitted diff size
+- `hooks/` - run by `settings.json` straight from the repo, so they aren't symlinked:
+  - before a tool runs: a secret scan on edits and Bash commands, a commit message check, and a prompt before risky Bash commands (recursive force deletes, bulk deletes through find, xargs or parallel, a download piped into a shell, sudo)
+  - after each edit: formatter, AI-tells and skipped-test checks
+  - at the end of each reply: leftover tagged debug logs, too many new comments, and code changed with no test or build run after it
+  - after compaction: the branch, last commit and uncommitted files, restated for the model
+  - when a session ends: its temp files are removed
 - `skills/`, `commands/`, `rules/` - directory symlinks, so anything added here shows up in `~/.claude`
 
 On a fresh machine, plugins listed in `settings.json` may need manual install via `claude plugins install <name>` if Claude Code doesn't auto-install them.
