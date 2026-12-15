@@ -67,7 +67,7 @@ case "$file" in */claude/hooks/*) markers=0 ;; esac
 comments=$(comment_pattern "$file")
 [ "$blind" = 1 ] && markers=0 comments=
 
-found= leftovers= added_markers= added_comments=0
+found='' leftovers='' added_markers='' added_comments=0
 here=$(cd "$(dirname "$0")" && pwd)
 results=$(printf '%s' "$texts" | perl -CS "$here/post-edit.pl" "$comments" "$tells" "$debug" "$markers") || {
     echo "post-edit.pl failed, so none of the edit checks ran." >&2
