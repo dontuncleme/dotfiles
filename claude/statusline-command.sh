@@ -11,9 +11,10 @@ now=$(date +%s)
 if [ -f "$cache" ] && [ $((now - $(stat -f %m "$cache"))) -lt 5 ]; then
     read -r added removed <"$cache"
 elif shortstat=$(git -C "$dir" diff HEAD --shortstat 2>/dev/null); then
-    set -- $(printf '%s\n' "$shortstat" |
+    read -r added removed <<EOF
+$(printf '%s\n' "$shortstat" |
         awk '{ for (i = 1; i <= NF; i++) { if ($i ~ /^insertion/) a = $(i - 1); if ($i ~ /^deletion/) d = $(i - 1) } } END { print a + 0, d + 0 }')
-    added=$1 removed=$2
+EOF
     echo "$added $removed" >"$cache"
 fi
 

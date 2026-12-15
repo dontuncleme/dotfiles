@@ -26,13 +26,16 @@ Governs the shape of chat replies. No AI Tells governs their wording, and applie
 
 Applies to anything a human reads: chat replies, code, comments, commits, PRs, docs, prose. Goal: text reads human-written, no AI signs. Does not apply to internal scaffolding written for me (this rules file, plan docs).
 
-- **Punctuation**: no em-dash (`—`); use hyphen, comma, or parens. No semicolons in prose; split or use a comma.
+- **Punctuation**: no em-dash (`—`); use hyphen, comma, or parens. No semicolons in prose; split or use a comma. Straight quotes only, no curly ones.
 - **No emoji** anywhere, chat replies included.
-- **Filler words** banned: leverage, utilize, robust, seamless, comprehensive, crucial, vital, essential, pivotal. Use plain words: use, strong, smooth, key.
+- **Formatting**: sentence-case headings, bold only for warnings, no bold-label-colon list items.
+- **Filler words** banned: leverage, utilize, robust, seamless, comprehensive, crucial, vital, essential, pivotal, delve, tapestry, testament, underscore, showcase, foster, enhance, garner, boasts, vibrant, intricate, meticulous, landscape (abstract), align with, bolster, deep dive, interplay, enduring, emphasizing, key (as an adjective of importance). Use plain words: use, strong, smooth, main, important, show, has.
+- **No puffery**: don't claim significance or legacy ("serves as", "is a testament to", "reflects broader", "evolving landscape"), no trailing "-ing" verdicts (", highlighting its importance"). State what the thing does.
 - **No vague jargon** in prose: prefer a plain statement of the actual state over a shorthand label (e.g. "the user object is not yet updated", not "stale snapshot").
-- **Empty phrasings** banned: "not just X, it's Y", "it's worth noting", "it's important to note", "at its core", "delve into".
+- **Empty phrasings** banned: "not just X, it's Y", "not X but Y", "Y rather than X" used for contrast, "it's worth noting", "it's important to note", "at its core".
+- **No chatbot voice**: no "Certainly!", "Of course!", "Great question", "You're absolutely right", no "based on available information" hedges.
 - **No stacked transitions** at sentence starts: Moreover, Furthermore, Additionally, Notably.
-- **No filler closers**: "In summary", "Let me know if...", "I hope this helps".
+- **No filler closers**: "In summary", "In conclusion", "Let me know if...", "I hope this helps".
 - **No rhetorical questions** in comments ("But what does this mean?").
 - In longer prose (docs, PRs), vary sentence length; avoid mechanical tricolons and identically-shaped list items.
 - **Text I send to people** (ticket comments, PR descriptions, Slack, mail): write it the way I would say it out loud. Everyday words, contractions fine, no report voice, no implementation vocabulary where a plain description of the behaviour works.
