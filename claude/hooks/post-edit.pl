@@ -10,7 +10,7 @@ $new //= '';
 $old //= '';
 
 if ($do_tells) {
-    my $words = qr/\b(?:leverag(?:e|es|ed|ing)|utiliz(?:e|es|ed|ing)|robust|seamless(?:ly)?|comprehensive|crucial|vital|essential|pivotal|it\x27s worth noting|it\x27s important to note|at its core|delve into|moreover|furthermore|additionally|notably|in summary|I hope this helps)\b/i;
+    my $words = qr/\b(?:leverag(?:e|es|ed|ing)|utiliz(?:e|es|ed|ing)|robust|seamless(?:ly)?|comprehensive|crucial|vital|essential|pivotal|delv(?:e|es|ed|ing)|tapestry|testament|underscor(?:e|es|ed|ing)|showcas(?:e|es|ed|ing)|foster(?:s|ed|ing)?|enhanc(?:e|es|ed|ing)|garner(?:s|ed|ing)?|boasts|vibrant|intricate|meticulous(?:ly)?|aligns? with|bolster(?:s|ed|ing)?|deep dive|interplay|enduring|emphasizing|evolving landscape|reflects broader|you\x27re absolutely right|great question|is there anything else|based on available information|not widely documented|while specific details are limited|should not be confused|as an AI language model|as of my last knowledge update|it\x27s worth noting|it\x27s important to note|at its core|moreover|furthermore|additionally|notably|in summary|in conclusion|I hope this helps)\b|\b(?:certainly|of course)!|[\x{2018}\x{2019}\x{201C}\x{201D}]/i;
     # Plain symbols like a check mark only count as emoji when followed by the variation selector U+FE0F.
     my $emoji = qr/[\x{1F300}-\x{1FAFF}\x{2705}\x{274C}\x{274E}\x{2728}\x{2753}-\x{2755}\x{2757}\x{2B50}]|.\x{FE0F}/;
     my %found;

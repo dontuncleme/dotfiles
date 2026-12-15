@@ -136,6 +136,18 @@ ai_tells_hook_flags() {
     [ $? -eq 2 ] || { echo "symbol in emoji presentation not flagged"; return 1; }
 
     md "Café, naïve, 5 → 6, ✓ ok, ✗ fail, ★, ⚠ note" || { echo "plain symbols flagged as emoji"; return 1; }
+
+    local phrase
+    for phrase in "a rich tapes""try" "this under""scores it" "You're absolutely ri""ght" "Certain""ly! Here" $'It\xe2\x80\x99s done' \
+        "to ali""gn with goals" "bolst""ered by" "a deep"" dive" "the inter""play" "an endu""ring mark" "empha""sizing it" \
+        "Of cour""se! Sure" "Is there anything"" else" "not widely docu""mented" "While specific details are lim""ited" \
+        "should not be con""fused with" "In concl""usion, done" "As an AI language mo""del" "as of my last knowledge up""date"; do
+        md "$phrase"
+        [ $? -eq 2 ] || { echo "not flagged: $phrase"; return 1; }
+    done
+
+    md "enhanceImage() keeps the landscape photo, certainly fine" || { echo "identifier or plain word flagged"; return 1; }
+    md "main.ts ser""ves as the entry point, sta""nds as is, syntax highlight" || { echo "plain technical phrase flagged"; return 1; }
 }
 
 # The tag is split in this file ("[DEBUG''-") so the probe check does not flag the tests themselves.
