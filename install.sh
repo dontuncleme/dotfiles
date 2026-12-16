@@ -13,6 +13,9 @@ ln -sf "$HOME/.dotfiles/zsh/.zshrc" "$HOME"
 mkdir -p "$HOME/.config"
 ln -sf "$HOME/.dotfiles/starship/starship.toml" "$HOME/.config"
 
+# Neovim (LazyVim installs its plugins on first launch)
+ln -sfn "$HOME/.dotfiles/nvim" "$HOME/.config/nvim"
+
 # git config
 ln -sf "$HOME/.dotfiles/git/.gitconfig" "$HOME"
 
