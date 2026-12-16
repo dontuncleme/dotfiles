@@ -25,6 +25,9 @@ rest=${rest#*"$unit"}
 blind=${rest%%"$unit"*}
 texts=${rest#*"$unit"}
 
+# Scratchpad scripts are throwaway: no project check covers them and no one reads them later.
+case "$file" in */tmp/claude-*/scratchpad/*) exit 0 ;; esac
+
 comment_pattern() {
     case "$1" in
         *.js | *.jsx | *.ts | *.tsx | *.mjs | *.cjs | *.swift | *.go | *.rs | *.java | *.kt | *.c | *.h | *.cc | *.cpp | *.hpp | *.cs | *.scala | *.dart | *.php | *.css | *.scss)

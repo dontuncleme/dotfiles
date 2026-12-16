@@ -129,6 +129,8 @@ ai_tells_hook_flags() {
 
     echo '{"tool_input":{"file_path":"/x/a.test.js","new_string":"console.log(x)"}}' | sh "$hook" || { echo "console.log in test file flagged"; return 1; }
 
+    echo '{"tool_input":{"file_path":"/private/tmp/claude-501/s/1/scratchpad/e2e.js","new_string":"console.log(x)"}}' | sh "$hook" || { echo "console.log in scratchpad flagged"; return 1; }
+
     md "Done $party"
     [ $? -eq 2 ] || { echo "emoji not flagged"; return 1; }
 
@@ -203,6 +205,9 @@ comments_hook_counts_new_comments() {
     record '{"file_path":"/x/a.md","content":"# h1\n# h2\n# h3"}'
     stop >/dev/null || { echo "markdown headings counted as comments"; return 1; }
 
+    record '{"file_path":"/private/tmp/claude-501/s/1/scratchpad/e2e.js","new_string":"// 1\n// 2\n// 3\n// 4\n// 5\n// 6"}'
+    stop >/dev/null || { echo "scratchpad comments counted"; return 1; }
+
     record '{"file_path":"/x/a.js","new_string":"// 1\n// 2\n// 3\n// 4\n// 5\n// 6"}'
     stop true >/dev/null || { echo "blocked twice in one reply"; return 1; }
     [ ! -e "$dir/claude-comments-t1" ] || { echo "queue not cleared on retry"; return 1; }
@@ -251,6 +256,9 @@ verify_hook_wants_check_after_code_edit() {
     edit /x/a.ts
     bash_ran 'cd web && npx vitest run'
     stop >/dev/null || { echo "check after cd && not seen"; return 1; }
+
+    edit /private/tmp/claude-501/s/1/scratchpad/e2e.js
+    stop >/dev/null || { echo "scratchpad edit blocked"; return 1; }
 
     edit /x/a.py
     stop true >/dev/null || { echo "blocked on retry"; return 1; }
