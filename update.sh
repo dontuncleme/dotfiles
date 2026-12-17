@@ -50,3 +50,14 @@ fi
 
 # Update dotfiles repository
 git pull origin "$(git rev-parse --abbrev-ref HEAD)"
+
+# Rex: after the pull so the import gets the newest snapshot. A running Rex
+# keeps its settings in memory and would write them back over the import.
+pgrep -xq Rex
+rex_status=$?
+if [ "$rex_status" -eq 1 ]; then
+    defaults import com.superlogical.rex "$HOME/.dotfiles/rex/com.superlogical.rex.plist"
+else
+    echo "Rex is running or pgrep failed, skipped settings import. Quit Rex and run:"
+    echo "  defaults import com.superlogical.rex \"\$HOME/.dotfiles/rex/com.superlogical.rex.plist\""
+fi
