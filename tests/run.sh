@@ -35,11 +35,10 @@ link_sources_exist() {
     return $missing
 }
 
-# update.sh skips the Rex import on purpose, everything else should match.
 scripts_link_same_files() {
     local dir status
     dir=$(tmpdir) || return 1
-    linked_paths install.sh | grep -v '^rex/' >"$dir/install"
+    linked_paths install.sh >"$dir/install"
     linked_paths update.sh >"$dir/update"
     diff "$dir/install" "$dir/update"
     status=$?
