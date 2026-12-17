@@ -21,4 +21,4 @@ kept = {
     if key.startswith(("Workspace.", "rex.")) and key not in skip
 }
 plistlib.dump(kept, sys.stdout.buffer, sort_keys=True)
-' > "$HOME/.dotfiles/rex/com.superlogical.rex.plist"
+' >"$HOME/.dotfiles/rex/com.superlogical.rex.plist"

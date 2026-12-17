@@ -13,6 +13,7 @@
       "Bash(rtk gain:*)",
       "Bash(rtk discover:*)",
       "Bash(rtk --version)",
+      "Bash(rex session rename:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
@@ -228,13 +229,11 @@
   "sandbox": {
     "enabled": true,
     "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": true,
     "network": {
       "allowedDomains": [
         "github.com",
         "api.github.com"
-      ],
-      "allowUnixSockets": [
-        "~/Library/Application Support/rex/server.sock"
       ]
     },
     "filesystem": {
@@ -250,7 +249,9 @@
       "preset": "standard"
     },
     "excludedCommands": [
-      "brew"
+      "brew *",
+      "rex session rename *",
+      "gh *"
     ]
   },
   "effortLevel": "high",

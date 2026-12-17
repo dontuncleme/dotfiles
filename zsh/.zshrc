@@ -1,10 +1,8 @@
-# nvm
-export NVM_DIR="$HOME/.nvm"
-[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"
-[ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"
-
 # homebrew
 eval "$(/opt/homebrew/bin/brew shellenv)"
+
+# fnm: switches node on cd when a folder has .nvmrc or .node-version
+eval "$(fnm env --use-on-cd --shell zsh)"
 
 # user binaries
 export PATH="$HOME/.local/bin:$PATH"
@@ -46,7 +44,6 @@ zinit cdreplay -q
 HISTSIZE=5000
 HISTFILE=~/.zsh_history
 SAVEHIST=$HISTSIZE
-HISTDUP=erase
 setopt appendhistory
 setopt sharehistory
 setopt hist_ignore_space

@@ -29,7 +29,10 @@ linked_paths() {
 link_sources_exist() {
     local missing=0
     for path in $(linked_paths install.sh) $(linked_paths update.sh); do
-        [ -e "$path" ] || { echo "missing: $path"; missing=1; }
+        [ -e "$path" ] || {
+            echo "missing: $path"
+            missing=1
+        }
     done
 
     return $missing
@@ -76,14 +79,19 @@ starship_config_known_keys() {
     warnings=$(STARSHIP_CACHE=$cache STARSHIP_CONFIG=starship/starship.toml starship print-config 2>&1 >/dev/null | grep WARN)
     rm -rf "$cache"
 
-    [ -z "$warnings" ] || { echo "$warnings"; return 1; }
+    [ -z "$warnings" ] || {
+        echo "$warnings"; return 1
+    }
 }
 
 # Included git files are gitignored, so each one needs a .default template in the repo.
 git_includes_have_templates() {
     local missing=0
     for path in $(grep -ho 'path = ~/.dotfiles/[^ ]*' git/.gitconfig git/*.default | sed 's|path = ~/.dotfiles/||'); do
-        [ -e "$path" ] || [ -e "$path.default" ] || { echo "no file or template: $path"; missing=1; }
+        [ -e "$path" ] || [ -e "$path.default" ] || {
+            echo "no file or template: $path"
+            missing=1
+        }
     done
 
     return $missing
@@ -111,32 +119,54 @@ ai_tells_hook_flags() {
     md() { jq -n --arg t "$1" '{tool_input:{file_path:"/x/a.md",new_string:$t}}' | sh "$hook" 2>/dev/null; }
 
     md "A rob""ust fix $dash done"
-    [ $? -eq 2 ] || { echo "em-dash and banned word not flagged"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "em-dash and banned word not flagged"; return 1
+    }
 
-    echo '{"tool_input":{"file_path":"/x/a.md","content":"Plain text, all good"}}' | sh "$hook" || { echo "clean text flagged"; return 1; }
+    echo '{"tool_input":{"file_path":"/x/a.md","content":"Plain text, all good"}}' | sh "$hook" || {
+        echo "clean text flagged"; return 1
+    }
 
     local errors
     errors=$(printf '%s' '{"tool_input":{"file_path":"/x/a.md","new_string":"line one\nline two"}}' | sh "$hook" 2>&1)
-    [ -z "$errors" ] || { echo "escaped newline broke parsing: $errors"; return 1; }
+    [ -z "$errors" ] || {
+        echo "escaped newline broke parsing: $errors"; return 1
+    }
 
-    jq -n --arg t "banned: rob""ust" '{tool_input:{file_path:"/x/CLAUDE.md",new_string:$t}}' | sh "$hook" || { echo "CLAUDE.md not skipped"; return 1; }
+    jq -n --arg t "banned: rob""ust" '{tool_input:{file_path:"/x/CLAUDE.md",new_string:$t}}' | sh "$hook" || {
+        echo "CLAUDE.md not skipped"; return 1
+    }
 
     echo '{"tool_input":{"file_path":"/x/a.js","new_string":"console.log(x)"}}' | sh "$hook" 2>/dev/null
-    [ $? -eq 2 ] || { echo "console.log not flagged"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "console.log not flagged"; return 1
+    }
 
-    echo '{"tool_input":{"file_path":"/x/a.js","new_string":"console.log(\"[DEBUG''-a4f2]\", x)"}}' | sh "$hook" || { echo "tagged debug log flagged"; return 1; }
+    echo '{"tool_input":{"file_path":"/x/a.js","new_string":"console.log(\"[DEBUG''-a4f2]\", x)"}}' | sh "$hook" || {
+        echo "tagged debug log flagged"; return 1
+    }
 
-    echo '{"tool_input":{"file_path":"/x/a.test.js","new_string":"console.log(x)"}}' | sh "$hook" || { echo "console.log in test file flagged"; return 1; }
+    echo '{"tool_input":{"file_path":"/x/a.test.js","new_string":"console.log(x)"}}' | sh "$hook" || {
+        echo "console.log in test file flagged"; return 1
+    }
 
-    echo '{"tool_input":{"file_path":"/private/tmp/claude-501/s/1/scratchpad/e2e.js","new_string":"console.log(x)"}}' | sh "$hook" || { echo "console.log in scratchpad flagged"; return 1; }
+    echo '{"tool_input":{"file_path":"/private/tmp/claude-501/s/1/scratchpad/e2e.js","new_string":"console.log(x)"}}' | sh "$hook" || {
+        echo "console.log in scratchpad flagged"; return 1
+    }
 
     md "Done $party"
-    [ $? -eq 2 ] || { echo "emoji not flagged"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "emoji not flagged"; return 1
+    }
 
     md "Careful $warning"
-    [ $? -eq 2 ] || { echo "symbol in emoji presentation not flagged"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "symbol in emoji presentation not flagged"; return 1
+    }
 
-    md "Café, naïve, 5 → 6, ✓ ok, ✗ fail, ★, ⚠ note" || { echo "plain symbols flagged as emoji"; return 1; }
+    md "Café, naïve, 5 → 6, ✓ ok, ✗ fail, ★, ⚠ note" || {
+        echo "plain symbols flagged as emoji"; return 1
+    }
 
     local phrase
     for phrase in "a rich tapes""try" "this under""scores it" "You're absolutely ri""ght" "Certain""ly! Here" $'It\xe2\x80\x99s done' \
@@ -144,11 +174,17 @@ ai_tells_hook_flags() {
         "Of cour""se! Sure" "Is there anything"" else" "not widely docu""mented" "While specific details are lim""ited" \
         "should not be con""fused with" "In concl""usion, done" "As an AI language mo""del" "as of my last knowledge up""date"; do
         md "$phrase"
-        [ $? -eq 2 ] || { echo "not flagged: $phrase"; return 1; }
+        [ $? -eq 2 ] || {
+            echo "not flagged: $phrase"; return 1
+        }
     done
 
-    md "enhanceImage() keeps the landscape photo, certainly fine" || { echo "identifier or plain word flagged"; return 1; }
-    md "main.ts ser""ves as the entry point, sta""nds as is, syntax highlight" || { echo "plain technical phrase flagged"; return 1; }
+    md "enhanceImage() keeps the landscape photo, certainly fine" || {
+        echo "identifier or plain word flagged"; return 1
+    }
+    md "main.ts ser""ves as the entry point, sta""nds as is, syntax highlight" || {
+        echo "plain technical phrase flagged"; return 1
+    }
 }
 
 # The tag is split in this file ("[DEBUG''-") so the probe check does not flag the tests themselves.
@@ -160,20 +196,31 @@ debug_probe_hook_blocks_once() {
     git -C "$dir" add a.js
     git -C "$dir" -c user.name=t -c user.email=t@t commit -qm init
 
-    echo "{\"cwd\":\"$dir\",\"stop_hook_active\":false}" | sh "$hook" || { echo "clean tree flagged"; return 1; }
+    echo "{\"cwd\":\"$dir\",\"stop_hook_active\":false}" | sh "$hook" || {
+        echo "clean tree flagged"; return 1
+    }
 
     mkdir -p "$dir/claude/hooks"
     echo 'tag="[DEBUG''-"' >"$dir/claude/hooks/h.sh"
-    echo "{\"cwd\":\"$dir/claude/hooks\",\"stop_hook_active\":false}" | sh "$hook" || { echo "hook file flagged when run from its own folder"; return 1; }
+    echo "{\"cwd\":\"$dir/claude/hooks\",\"stop_hook_active\":false}" | sh "$hook" || {
+        echo "hook file flagged when run from its own folder"; return 1
+    }
 
     echo 'console.log("[DEBUG''-a4f2]", x)' >>"$dir/a.js"
     echo 'log("[DEBUG''-a4f2]")' >"$dir/new.js"
     local errors
     errors=$(echo "{\"cwd\":\"$dir\",\"stop_hook_active\":false}" | sh "$hook" 2>&1)
-    [ $? -eq 2 ] || { echo "probe not flagged"; return 1; }
-    case "$errors" in *a.js*new.js*) ;; *) echo "files not named: $errors"; return 1 ;; esac
+    [ $? -eq 2 ] || {
+        echo "probe not flagged"; return 1
+    }
+    case "$errors" in *a.js*new.js*) ;; *)
+        echo "files not named: $errors"; return 1
+        ;;
+    esac
 
-    echo "{\"cwd\":\"$dir\",\"stop_hook_active\":true}" | sh "$hook" || { echo "blocked twice in one reply"; return 1; }
+    echo "{\"cwd\":\"$dir\",\"stop_hook_active\":true}" | sh "$hook" || {
+        echo "blocked twice in one reply"; return 1
+    }
 
     rm -rf "$dir"
 }
@@ -187,29 +234,50 @@ comments_hook_counts_new_comments() {
     record '{"file_path":"/x/a.js","new_string":"// one\nx()\n/* two\n * three */\n// four\n// five\n// six"}'
     local errors
     errors=$(stop)
-    [ $? -eq 2 ] || { echo "6 new comments not flagged"; return 1; }
-    case "$errors" in *a.js*) ;; *) echo "file not named: $errors"; return 1 ;; esac
-    stop >/dev/null || { echo "queue not cleared after block"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "6 new comments not flagged"; return 1
+    }
+    case "$errors" in *a.js*) ;; *)
+        echo "file not named: $errors"; return 1
+        ;;
+    esac
+    stop >/dev/null || {
+        echo "queue not cleared after block"; return 1
+    }
 
     record '{"file_path":"/x/a.js","old_string":"// a\n// b\n// c","new_string":"// a\n// b\n// c\ny()"}'
-    stop >/dev/null || { echo "comments kept from old_string counted as new"; return 1; }
+    stop >/dev/null || {
+        echo "comments kept from old_string counted as new"; return 1
+    }
 
     record '{"file_path":"/x/a.sh","content":"#!/bin/sh\n# one\necho hi"}'
     record '{"file_path":"/x/a.py","new_string":"# two\nx = 1"}'
-    stop >/dev/null || { echo "2 comments or shebang flagged"; return 1; }
+    stop >/dev/null || {
+        echo "2 comments or shebang flagged"; return 1
+    }
 
     record '{"file_path":"/x/a.c","new_string":"*p = 1;\n*q = 2;\n*r = 3;"}'
-    stop >/dev/null || { echo "pointer writes counted as comments"; return 1; }
+    stop >/dev/null || {
+        echo "pointer writes counted as comments"; return 1
+    }
 
     record '{"file_path":"/x/a.md","content":"# h1\n# h2\n# h3"}'
-    stop >/dev/null || { echo "markdown headings counted as comments"; return 1; }
+    stop >/dev/null || {
+        echo "markdown headings counted as comments"; return 1
+    }
 
     record '{"file_path":"/private/tmp/claude-501/s/1/scratchpad/e2e.js","new_string":"// 1\n// 2\n// 3\n// 4\n// 5\n// 6"}'
-    stop >/dev/null || { echo "scratchpad comments counted"; return 1; }
+    stop >/dev/null || {
+        echo "scratchpad comments counted"; return 1
+    }
 
     record '{"file_path":"/x/a.js","new_string":"// 1\n// 2\n// 3\n// 4\n// 5\n// 6"}'
-    stop true >/dev/null || { echo "blocked twice in one reply"; return 1; }
-    [ ! -e "$dir/claude-comments-t1" ] || { echo "queue not cleared on retry"; return 1; }
+    stop true >/dev/null || {
+        echo "blocked twice in one reply"; return 1
+    }
+    [ ! -e "$dir/claude-comments-t1" ] || {
+        echo "queue not cleared on retry"; return 1
+    }
 
     rm -rf "$dir"
 }
@@ -221,46 +289,68 @@ verify_hook_wants_check_after_code_edit() {
     bash_ran() { echo "{\"session_id\":\"t1\",\"tool_input\":{\"command\":\"$1\"}}" | TMPDIR=$dir sh "$hook" bash; }
     stop() { echo "{\"session_id\":\"t1\",\"stop_hook_active\":${1:-false}}" | TMPDIR=$dir sh "$hook" run 2>&1; }
 
-    stop >/dev/null || { echo "reply without edits blocked"; return 1; }
+    stop >/dev/null || {
+        echo "reply without edits blocked"; return 1
+    }
 
     edit /x/a.md
-    stop >/dev/null || { echo "docs-only edit blocked"; return 1; }
+    stop >/dev/null || {
+        echo "docs-only edit blocked"; return 1
+    }
 
     edit /x/a.ts
     bash_ran 'git status'
     stop >/dev/null
-    [ $? -eq 2 ] || { echo "code edit without check not blocked"; return 1; }
-    stop >/dev/null || { echo "blocked again after block"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "code edit without check not blocked"; return 1
+    }
+    stop >/dev/null || {
+        echo "blocked again after block"; return 1
+    }
 
     edit /x/a.ts
     bash_ran 'npm run test -- a.ts'
-    stop >/dev/null || { echo "npm test not seen as check"; return 1; }
+    stop >/dev/null || {
+        echo "npm test not seen as check"; return 1
+    }
 
     bash_ran 'cargo test'
     edit /x/a.rs
     stop >/dev/null
-    [ $? -eq 2 ] || { echo "check before the last edit counted"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "check before the last edit counted"; return 1
+    }
 
     edit /x/a.sh
     bash_ran 'tests/run.sh'
-    stop >/dev/null || { echo "tests/run.sh not seen as check"; return 1; }
+    stop >/dev/null || {
+        echo "tests/run.sh not seen as check"; return 1
+    }
 
     edit /x/a.ts
     bash_ran 'git push -n origin x'
     bash_ran 'echo make it work'
     bash_ran 'mkdir make-dir'
     stop >/dev/null
-    [ $? -eq 2 ] || { echo "words inside other commands counted as checks"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "words inside other commands counted as checks"; return 1
+    }
 
     edit /x/a.ts
     bash_ran 'cd web && npx vitest run'
-    stop >/dev/null || { echo "check after cd && not seen"; return 1; }
+    stop >/dev/null || {
+        echo "check after cd && not seen"; return 1
+    }
 
     edit /private/tmp/claude-501/s/1/scratchpad/e2e.js
-    stop >/dev/null || { echo "scratchpad edit blocked"; return 1; }
+    stop >/dev/null || {
+        echo "scratchpad edit blocked"; return 1
+    }
 
     edit /x/a.py
-    stop true >/dev/null || { echo "blocked on retry"; return 1; }
+    stop true >/dev/null || {
+        echo "blocked on retry"; return 1
+    }
 
     rm -rf "$dir"
 }
@@ -270,27 +360,43 @@ weakened_checks_hook_flags() {
     local hook=claude/hooks/post-edit.sh
 
     echo '{"tool_input":{"file_path":"/x/a.test.ts","new_string":"it.sk''ip(\"a\", f)"}}' | sh "$hook" 2>/dev/null
-    [ $? -eq 2 ] || { echo "it.skip not flagged"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "it.skip not flagged"; return 1
+    }
 
     echo '{"tool_input":{"file_path":"/x/a.py","new_string":"x = f()  # no''qa"}}' | sh "$hook" 2>/dev/null
-    [ $? -eq 2 ] || { echo "noqa not flagged"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "noqa not flagged"; return 1
+    }
 
-    echo '{"tool_input":{"file_path":"/x/a.ts","old_string":"// eslint''-disable-next-line\nf()","new_string":"// eslint''-disable-next-line\nf(1)"}}' | sh "$hook" || { echo "marker kept from old_string flagged"; return 1; }
+    echo '{"tool_input":{"file_path":"/x/a.ts","old_string":"// eslint''-disable-next-line\nf()","new_string":"// eslint''-disable-next-line\nf(1)"}}' | sh "$hook" || {
+        echo "marker kept from old_string flagged"; return 1
+    }
 
-    echo '{"tool_input":{"file_path":"/x/a.test.ts","new_string":"it(\"skips nothing\", f)"}}' | sh "$hook" || { echo "clean test flagged"; return 1; }
+    echo '{"tool_input":{"file_path":"/x/a.test.ts","new_string":"it(\"skips nothing\", f)"}}' | sh "$hook" || {
+        echo "clean test flagged"; return 1
+    }
 
     local only='it.on''ly(\"a\", f)'
-    echo "{\"tool_input\":{\"file_path\":\"/x/a.test.ts\",\"content\":\"$only\"},\"tool_response\":{\"type\":\"update\",\"originalFile\":\"$only\"}}" | sh "$hook" || { echo "marker kept by a Write over the file flagged"; return 1; }
-    echo "{\"tool_input\":{\"file_path\":\"/x/a.test.ts\",\"content\":\"$only\"},\"tool_response\":{\"type\":\"update\"}}" | sh "$hook" || { echo "Write over an unknown old file flagged"; return 1; }
+    echo "{\"tool_input\":{\"file_path\":\"/x/a.test.ts\",\"content\":\"$only\"},\"tool_response\":{\"type\":\"update\",\"originalFile\":\"$only\"}}" | sh "$hook" || {
+        echo "marker kept by a Write over the file flagged"; return 1
+    }
+    echo "{\"tool_input\":{\"file_path\":\"/x/a.test.ts\",\"content\":\"$only\"},\"tool_response\":{\"type\":\"update\"}}" | sh "$hook" || {
+        echo "Write over an unknown old file flagged"; return 1
+    }
     echo "{\"tool_input\":{\"file_path\":\"/x/a.test.ts\",\"content\":\"$only\"},\"tool_response\":{\"type\":\"create\"}}" | sh "$hook" 2>/dev/null
-    [ $? -eq 2 ] || { echo "marker in a new file not flagged"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "marker in a new file not flagged"; return 1
+    }
 
     local broken
     broken=$(tmpdir) || return 1
     cp "$hook" "$broken/post-edit.sh"
     echo 'syntax error (' >"$broken/post-edit.pl"
     echo '{"tool_input":{"file_path":"/x/a.ts","new_string":"x"}}' | sh "$broken/post-edit.sh" 2>/dev/null
-    [ $? -eq 1 ] || { echo "failing scanner not reported"; return 1; }
+    [ $? -eq 1 ] || {
+        echo "failing scanner not reported"; return 1
+    }
     rm -rf "$broken"
 }
 
@@ -299,30 +405,53 @@ secrets_hook_blocks_before_write() {
     key=$(printf 'AKIA%s' ABCDEFGHIJKLMNOP)
 
     errors=$(jq -n --arg t "id = \"$key\"" '{tool_input:{file_path:"/x/a.ts",new_string:$t}}' | sh "$hook" 2>&1)
-    [ $? -eq 2 ] || { echo "AWS key not blocked"; return 1; }
-    case "$errors" in *"$key"*) echo "secret echoed back"; return 1 ;; esac
+    [ $? -eq 2 ] || {
+        echo "AWS key not blocked"; return 1
+    }
+    case "$errors" in *"$key"*)
+        echo "secret echoed back"; return 1
+        ;;
+    esac
 
     jq -n --arg t "$(printf -- '-----BEGIN %s-----' 'OPENSSH PRIVATE KEY')" '{tool_input:{file_path:"/x/k",content:$t}}' | sh "$hook" 2>/dev/null
-    [ $? -eq 2 ] || { echo "private key not blocked"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "private key not blocked"; return 1
+    }
 
-    echo '{"tool_input":{"file_path":"/x/a.ts","new_string":"const key = process.env.API_KEY // sk-short"}}' | sh "$hook" || { echo "env lookup flagged"; return 1; }
+    echo '{"tool_input":{"file_path":"/x/a.ts","new_string":"const key = process.env.API_KEY // sk-short"}}' | sh "$hook" || {
+        echo "env lookup flagged"; return 1
+    }
 
-    echo '{"tool_input":{"file_path":"/x/a.css","new_string":".foo-sk-some-long-kebab-name-here { }"}}' | sh "$hook" || { echo "kebab name flagged as sk- key"; return 1; }
+    echo '{"tool_input":{"file_path":"/x/a.css","new_string":".foo-sk-some-long-kebab-name-here { }"}}' | sh "$hook" || {
+        echo "kebab name flagged as sk- key"; return 1
+    }
 
     jq -n --arg t "k = sk-ant-$(printf 'a%.0s' $(seq 40))" '{tool_input:{file_path:"/x/a.ts",new_string:$t}}' | sh "$hook" 2>/dev/null
-    [ $? -eq 2 ] || { echo "sk-ant key not blocked"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "sk-ant key not blocked"; return 1
+    }
 
     for token in "$(printf 'sk_%s_' live)$(printf 'a%.0s' $(seq 24))" "$(printf 'rk_%s_' live)$(printf 'b%.0s' $(seq 30))" \
         "prefix_$(printf 'sk_%s_' live)$(printf 'a%.0s' $(seq 24))" "$(printf 'npm_')$(printf 'c%.0s' $(seq 36))"; do
         jq -n --arg t "k = $token" '{tool_input:{file_path:"/x/a.ts",new_string:$t}}' | sh "$hook" 2>/dev/null
-        [ $? -eq 2 ] || { echo "not blocked: ${token%%_*}_ key"; return 1; }
+        [ $? -eq 2 ] || {
+            echo "not blocked: ${token%%_*}_ key"; return 1
+        }
     done
-    jq -n --arg t "k = $(printf 'sk_%s_' test)$(printf 'a%.0s' $(seq 24))" '{tool_input:{file_path:"/x/a.ts",new_string:$t}}' | sh "$hook" || { echo "Stripe test key flagged"; return 1; }
-    echo '{"tool_input":{"file_path":"/x/a.sh","new_string":"npm_config_cache=/tmp/x npm ci"}}' | sh "$hook" || { echo "npm_config var flagged"; return 1; }
+    jq -n --arg t "k = $(printf 'sk_%s_' test)$(printf 'a%.0s' $(seq 24))" '{tool_input:{file_path:"/x/a.ts",new_string:$t}}' | sh "$hook" || {
+        echo "Stripe test key flagged"; return 1
+    }
+    echo '{"tool_input":{"file_path":"/x/a.sh","new_string":"npm_config_cache=/tmp/x npm ci"}}' | sh "$hook" || {
+        echo "npm_config var flagged"; return 1
+    }
 
     jq -n --arg c "echo $key >> config" '{tool_input:{command:$c}}' | sh "$hook" 2>/dev/null
-    [ $? -eq 2 ] || { echo "key in a Bash command not blocked"; return 1; }
-    echo '{"tool_input":{"command":"echo \"$AWS_ACCESS_KEY_ID\" | wc -c"}}' | sh "$hook" || { echo "env var in a Bash command flagged"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "key in a Bash command not blocked"; return 1
+    }
+    echo '{"tool_input":{"command":"echo \"$AWS_ACCESS_KEY_ID\" | wc -c"}}' | sh "$hook" || {
+        echo "env var in a Bash command flagged"; return 1
+    }
 }
 
 commit_msg_hook_checks() {
@@ -333,36 +462,64 @@ commit_msg_hook_checks() {
     git -C "$dir" checkout -q -b feat/x
     run() { jq -n --arg c "$1" --arg d "$dir" '{tool_input:{command:$c},cwd:$d}' | sh "$hook"; }
 
-    out=$(run 'git commit -m "feat(zsh): add gum menu"') || { echo "good message blocked"; return 1; }
-    [ -z "$out" ] || { echo "good message asked: $out"; return 1; }
+    out=$(run 'git commit -m "feat(zsh): add gum menu"') || {
+        echo "good message blocked"; return 1
+    }
+    [ -z "$out" ] || {
+        echo "good message asked: $out"; return 1
+    }
 
     run 'git add . && git commit -m "Added stuff"' 2>/dev/null
-    [ $? -eq 2 ] || { echo "non-conventional message passed"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "non-conventional message passed"; return 1
+    }
 
     run "git commit -m 'fix: $(printf 'x%.0s' $(seq 70))'" 2>/dev/null
-    [ $? -eq 2 ] || { echo "subject over 72 chars passed"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "subject over 72 chars passed"; return 1
+    }
 
-    run "$(printf 'git commit -m "$(cat <<%sEOF%s\nchore(claude): add hooks\n\nLonger body line.\nEOF\n)"' "'" "'")" || { echo "heredoc message blocked"; return 1; }
-    run "rtk git commit -m 'docs: fix typo'" || { echo "rtk-wrapped commit blocked"; return 1; }
-    run 'git status' || { echo "non-commit command blocked"; return 1; }
-    run 'git commit --message="fix: ok"' || { echo "--message= form blocked"; return 1; }
+    run "$(printf 'git commit -m "$(cat <<%sEOF%s\nchore(claude): add hooks\n\nLonger body line.\nEOF\n)"' "'" "'")" || {
+        echo "heredoc message blocked"; return 1
+    }
+    run "rtk git commit -m 'docs: fix typo'" || {
+        echo "rtk-wrapped commit blocked"; return 1
+    }
+    run 'git status' || {
+        echo "non-commit command blocked"; return 1
+    }
+    run 'git commit --message="fix: ok"' || {
+        echo "--message= form blocked"; return 1
+    }
 
     run 'git commit -am "stuff"' 2>/dev/null
-    [ $? -eq 2 ] || { echo "-am message not checked"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "-am message not checked"; return 1
+    }
     run 'git -c user.name=x commit -m "stuff"' 2>/dev/null
-    [ $? -eq 2 ] || { echo "git -c ... commit not checked"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "git -c ... commit not checked"; return 1
+    }
     run 'git commit -m stuff' 2>/dev/null
-    [ $? -eq 2 ] || { echo "unquoted message not checked"; return 1; }
+    [ $? -eq 2 ] || {
+        echo "unquoted message not checked"; return 1
+    }
 
     local other
     other=$(tmpdir) || return 1
     git -C "$other" init -q -b trunk
     out=$(run "git -C $other commit -m 'fix: x'")
-    case "$out" in *'"ask"'*) ;; *) echo "-C repo on trunk not asked: $out"; return 1 ;; esac
+    case "$out" in *'"ask"'*) ;; *)
+        echo "-C repo on trunk not asked: $out"; return 1
+        ;;
+    esac
 
     git -C "$dir" checkout -q trunk
     out=$(run 'git commit -m "fix: x"')
-    case "$out" in *'"ask"'*) ;; *) echo "commit on trunk not asked: $out"; return 1 ;; esac
+    case "$out" in *'"ask"'*) ;; *)
+        echo "commit on trunk not asked: $out"; return 1
+        ;;
+    esac
 
     rm -rf "$dir" "$other"
 }
@@ -378,14 +535,19 @@ bash_guard_hook_asks() {
         'find . -exec unlink {} \;' "ls | xargs -I{} sh -c 'rm -rf {}'" 'ls | xargs unlink' 'ls | parallel rm' \
         "find . -name 'a|b' -delete" 'find . -name "x;y" -exec rm {} +' 'find . -ok rm {} \;'; do
         out=$(run "$cmd")
-        case "$out" in *'"ask"'*) ;; *) echo "not asked: $cmd"; return 1 ;; esac
+        case "$out" in *'"ask"'*) ;; *)
+            echo "not asked: $cmd"; return 1
+            ;;
+        esac
     done
 
     for cmd in 'rm file.txt' 'rm -r dir' 'rm -f file' 'curl -s https://x -o out.json' 'curl https://x | jq .' \
         'echo sudoku' 'git status' 'ls | grep rm' 'find . -name "*.ts"' 'find . -name x | xargs grep rm' \
         'echo -delete' 'git commit -m "drop find -delete"' 'echo "find . -delete"' 'ls | xargs rm-cache'; do
         out=$(run "$cmd")
-        [ -z "$out" ] || { echo "asked on safe command: $cmd"; return 1; }
+        [ -z "$out" ] || {
+            echo "asked on safe command: $cmd"; return 1
+        }
     done
 }
 
@@ -396,15 +558,25 @@ session_end_hook_clears_session_files() {
         : >"$dir/$name"
     done
 
-    echo '{"session_id":"t1"}' | TMPDIR=$dir sh "$hook" || { echo "hook failed"; return 1; }
+    echo '{"session_id":"t1"}' | TMPDIR=$dir sh "$hook" || {
+        echo "hook failed"; return 1
+    }
     for name in claude-format-t1 claude-comments-t1 claude-unverified-t1; do
-        [ ! -e "$dir/$name" ] || { echo "left behind: $name"; return 1; }
+        [ ! -e "$dir/$name" ] || {
+            echo "left behind: $name"; return 1
+        }
     done
-    [ -e "$dir/claude-format-t2" ] || { echo "removed another session's file"; return 1; }
+    [ -e "$dir/claude-format-t2" ] || {
+        echo "removed another session's file"; return 1
+    }
 
     : >"$dir/claude-format-null"
-    echo '{}' | TMPDIR=$dir sh "$hook" || { echo "hook failed without a session id"; return 1; }
-    [ -e "$dir/claude-format-null" ] || { echo "ran without a session id"; return 1; }
+    echo '{}' | TMPDIR=$dir sh "$hook" || {
+        echo "hook failed without a session id"; return 1
+    }
+    [ -e "$dir/claude-format-null" ] || {
+        echo "ran without a session id"; return 1
+    }
 
     rm -rf "$dir"
 }
@@ -417,13 +589,20 @@ compact_hook_restates_repo_state() {
     : >"$dir/changed.txt"
     for n in $(seq 35); do : >"$dir/extra$n.txt"; done
 
-    out=$(echo "{\"cwd\":\"$dir\"}" | sh "$hook" | jq -r '.hookSpecificOutput.additionalContext') || { echo "no JSON context"; return 1; }
+    out=$(echo "{\"cwd\":\"$dir\"}" | sh "$hook" | jq -r '.hookSpecificOutput.additionalContext') || {
+        echo "no JSON context"; return 1
+    }
     for want in feat/x 'fix: last thing' changed.txt '6 more'; do
-        case "$out" in *"$want"*) ;; *) echo "missing $want in: $out"; return 1 ;; esac
+        case "$out" in *"$want"*) ;; *)
+            echo "missing $want in: $out"; return 1
+            ;;
+        esac
     done
 
     out=$(echo "{\"cwd\":\"$dir/..\"}" | sh "$hook")
-    [ -z "$out" ] || { echo "output outside a repo: $out"; return 1; }
+    [ -z "$out" ] || {
+        echo "output outside a repo: $out"; return 1
+    }
 
     rm -rf "$dir"
 }
@@ -431,7 +610,10 @@ compact_hook_restates_repo_state() {
 settings_hooks_exist() {
     local missing=0 path
     for path in $(jq -r '.. | .command? // empty' claude/settings.json | grep -o 'claude/hooks/[^"]*\.sh'); do
-        [ -f "$path" ] || { echo "missing: $path"; missing=1; }
+        [ -f "$path" ] || {
+            echo "missing: $path"
+            missing=1
+        }
     done
 
     return $missing
@@ -450,11 +632,15 @@ format_hook_shfmt_needs_editorconfig() {
     }
 
     format
-    [ ! -e "$dir/shfmt.log" ] || { echo "shfmt ran without an .editorconfig"; return 1; }
+    [ ! -e "$dir/shfmt.log" ] || {
+        echo "shfmt ran without an .editorconfig"; return 1
+    }
 
     printf '[*.sh]\nindent_size = 4\n' >"$dir/proj/.editorconfig"
     format
-    [ -s "$dir/shfmt.log" ] || { echo "shfmt skipped next to an .editorconfig"; return 1; }
+    [ -s "$dir/shfmt.log" ] || {
+        echo "shfmt skipped next to an .editorconfig"; return 1
+    }
 
     rm -rf "$dir"
 }
@@ -464,10 +650,16 @@ format_hook_queues_until_stop() {
     dir=$(tmpdir) || return 1
 
     echo "{\"session_id\":\"t1\",\"tool_input\":{\"file_path\":\"$dir/a.txt\"}}" | TMPDIR=$dir sh claude/hooks/post-edit.sh
-    [ -s "$dir/claude-format-t1" ] || { echo "edited file not queued"; return 1; }
+    [ -s "$dir/claude-format-t1" ] || {
+        echo "edited file not queued"; return 1
+    }
 
-    echo '{"session_id":"t1"}' | TMPDIR=$dir sh "$hook" run || { echo "run failed"; return 1; }
-    [ ! -e "$dir/claude-format-t1" ] || { echo "queue not cleared after run"; return 1; }
+    echo '{"session_id":"t1"}' | TMPDIR=$dir sh "$hook" run || {
+        echo "run failed"; return 1
+    }
+    [ ! -e "$dir/claude-format-t1" ] || {
+        echo "queue not cleared after run"; return 1
+    }
 
     rm -rf "$dir"
 }
