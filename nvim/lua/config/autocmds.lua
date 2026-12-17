@@ -19,24 +19,28 @@ local function generate_commit_message()
   -- Claude takes longer than the default notification timeout, so keep it until the reply comes.
   local notification_id = "generate-commit-message"
   Snacks.notifier.notify("Generating commit message...", "info", { id = notification_id, timeout = false })
-  vim.system({ "claude", "-p", "--model", "haiku", commit_prompt }, { stdin = diff.stdout, text = true }, function(result)
-    vim.schedule(function()
-      Snacks.notifier.hide(notification_id)
-      if result.code ~= 0 then
-        vim.notify("claude failed: " .. result.stderr, vim.log.levels.ERROR)
-        return
-      end
-
-      local messages = vim.tbl_filter(function(line)
-        return line ~= ""
-      end, vim.split(result.stdout, "\n"))
-      vim.ui.select(messages, { prompt = "Commit message" }, function(choice)
-        if choice then
-          vim.api.nvim_set_current_line(choice)
+  vim.system(
+    { "claude", "-p", "--model", "haiku", commit_prompt },
+    { stdin = diff.stdout, text = true },
+    function(result)
+      vim.schedule(function()
+        Snacks.notifier.hide(notification_id)
+        if result.code ~= 0 then
+          vim.notify("claude failed: " .. result.stderr, vim.log.levels.ERROR)
+          return
         end
+
+        local messages = vim.tbl_filter(function(line)
+          return line ~= ""
+        end, vim.split(result.stdout, "\n"))
+        vim.ui.select(messages, { prompt = "Commit message" }, function(choice)
+          if choice then
+            vim.api.nvim_set_current_line(choice)
+          end
+        end)
       end)
-    end)
-  end)
+    end
+  )
 end
 
 vim.api.nvim_create_autocmd("FileType", {
