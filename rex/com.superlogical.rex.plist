@@ -4,6 +4,10 @@
 <dict>
 	<key>Workspace.activityGrouping</key>
 	<string>priority</string>
+	<key>Workspace.animationStyle</key>
+	<string>snappy</string>
+	<key>Workspace.appIcon</key>
+	<string>default</string>
 	<key>Workspace.appIconVisibility</key>
 	<string>dockOnly</string>
 	<key>Workspace.appearance</key>
@@ -551,6 +555,8 @@
 	<string>both</string>
 	<key>Workspace.interfaceStyle</key>
 	<string>useTheme</string>
+	<key>Workspace.launchKeyboardLayoutID</key>
+	<string>com.apple.keylayout.ABC</string>
 	<key>Workspace.lightThemeID</key>
 	<string>alpine-milk</string>
 	<key>Workspace.notificationPosition</key>
@@ -571,8 +577,12 @@
 	<false/>
 	<key>Workspace.sidebarPosition</key>
 	<string>left</string>
+	<key>Workspace.sidebarWidth</key>
+	<real>283.0</real>
 	<key>Workspace.sshAgentChoice</key>
 	<string>1password</string>
+	<key>Workspace.tabBarEdge</key>
+	<string>top</string>
 	<key>Workspace.tabIconColorMode</key>
 	<string>always</string>
 	<key>Workspace.tabIconCount</key>
@@ -594,7 +604,7 @@
 	<key>Workspace.terminalCursorStyleForced</key>
 	<false/>
 	<key>Workspace.terminalFontName</key>
-	<string>Fira Code</string>
+	<string>FiraCode Nerd Font Mono</string>
 	<key>Workspace.terminalFontPointSize</key>
 	<real>13.0</real>
 	<key>Workspace.terminalFontStyle</key>
@@ -619,11 +629,13 @@
 	<true/>
 	<key>rex.server.block-plugin-reload-enabled</key>
 	<false/>
+	<key>rex.server.hosted-web-client-origin-removed</key>
+	<true/>
 	<key>rex.server.run-mode</key>
 	<string>bundled</string>
+	<key>rex.server.tailnet-enabled</key>
+	<true/>
 	<key>rex.server.web-client-origin-patterns</key>
-	<array>
-		<string>https://rex.superlogical.com</string>
-	</array>
+	<array/>
 </dict>
 </plist>

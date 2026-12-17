@@ -19,6 +19,12 @@ if command -v starship >/dev/null 2>&1; then
     ln -sf "$HOME/.dotfiles/starship/starship.toml" "$HOME/.config"
 fi
 
+# Neovim
+if command -v nvim >/dev/null 2>&1; then
+    mkdir -p "$HOME/.config"
+    ln -sfn "$HOME/.dotfiles/nvim" "$HOME/.config/nvim"
+fi
+
 # git config
 if [ -f "$HOME/.dotfiles/git/.gitconfig" ]; then
     ln -sf "$HOME/.dotfiles/git/.gitconfig" "$HOME"

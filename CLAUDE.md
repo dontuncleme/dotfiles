@@ -2,7 +2,7 @@
 
 ## Overview
 
-macOS dotfiles repo. Configs for Homebrew, Zsh (zinit + OhMyZsh snippets), Starship prompt, Rex terminal, Git, and Claude. Symlinked into place, except the Brewfile (used in place) and Rex settings (imported with `defaults import`).
+macOS dotfiles repo. Configs for Homebrew, Zsh (zinit + OhMyZsh snippets), Starship prompt, Neovim (LazyVim), Rex terminal, Git, and Claude. Symlinked into place, except the Brewfile (used in place) and Rex settings (imported with `defaults import`).
 
 ## Commands
 
@@ -19,6 +19,7 @@ Each tool gets its own directory with config files that get symlinked to their e
 | `homebrew/` | `Brewfile` | used in-place by `brew bundle` |
 | `zsh/` | `.zshrc` | `~/` |
 | `starship/` | `starship.toml` | `~/.config/` |
+| `nvim/` | (dir, LazyVim) | `~/.config/nvim` |
 | `git/` | `.gitconfig` | `~/` |
 | `rtk/` | `config.toml` | `~/Library/Application Support/rtk/` |
 | `claude/` | `CLAUDE.md` | `~/.claude/CLAUDE.md` |
