@@ -15,10 +15,14 @@ jobs:
         # The runner image ships an old package index, so recently added casks look missing without this.
         run: |
           brew update
-          brew install shellcheck starship
+          brew install shellcheck shfmt starship
 
       - name: Shellcheck
         run: shellcheck --severity=warning install.sh update.sh rex/export.sh claude/statusline-command.sh claude/hooks/*.sh tests/run.sh
+
+      - name: shfmt
+        # Reads .editorconfig, the same settings the format hook uses
+        run: shfmt -d install.sh update.sh rex/export.sh claude/statusline-command.sh claude/hooks/*.sh tests/run.sh
 
       - name: Tests
         run: tests/run.sh

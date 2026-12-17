@@ -1,11 +1,14 @@
 #!/bin/bash
 
+# The relative paths below assume the repo root, wherever the script is started from
+cd "$(dirname "$0")" || exit 1
+
 # Homebrew
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 eval "$(/opt/homebrew/bin/brew shellenv)"
 brew bundle --file=./homebrew/Brewfile
 
-# OhMyZsh
+# Zsh
 chsh -s /bin/zsh
 ln -sf "$HOME/.dotfiles/zsh/.zshrc" "$HOME"
 
@@ -36,11 +39,9 @@ ln -sfn "$HOME/.dotfiles/claude/skills" "$HOME/.claude/skills"
 ln -sfn "$HOME/.dotfiles/claude/commands" "$HOME/.claude/commands"
 ln -sfn "$HOME/.dotfiles/claude/rules" "$HOME/.claude/rules"
 # Third-party skills are gitignored: the skills CLI installs them to ~/.agents/skills and links them into ~/.claude/skills.
-# npx needs node, and nvm only gives one after it is sourced here and a version is installed.
-export NVM_DIR="$HOME/.nvm"
-mkdir -p "$NVM_DIR"
-. /opt/homebrew/opt/nvm/nvm.sh
-nvm install --lts
+# npx needs node, and fnm only gives one after its env is loaded here and a version is installed.
+eval "$(fnm env --shell bash)"
+fnm install --lts --use
 npx -y skills add emilkowalski/skills -g -a claude-code -y
 npx -y skills add mattpocock/skills -g -a claude-code -y -s diagnosing-bugs grilling
 

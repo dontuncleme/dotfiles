@@ -55,6 +55,10 @@ Run the installation script:
 
 The prompt config is `starship.toml`, symlinked to `~/.config/starship.toml`.
 
+### Neovim
+
+`nvim/` is a [LazyVim](https://www.lazyvim.org/) config, symlinked to `~/.config/nvim`. Plugins install on first launch. In a commit message buffer, `<leader>ag` asks Claude (Haiku) for five subject lines from the staged diff and lets you pick one.
+
 ### Rex
 
 App settings live in `rex/com.superlogical.rex.plist`, imported with `defaults import` during install. Refresh the snapshot with `rex/export.sh`.
@@ -111,8 +115,8 @@ pbcopy < ~/.ssh/github-personal.pub
 - `statusline-command.sh` - status bar with the model, repo and branch, 5h and 7d rate limits, context use, session cost and the uncommitted diff size
 - `hooks/` - run by `settings.json` straight from the repo, so they aren't symlinked:
   - before a tool runs: a secret scan on edits and Bash commands, a commit message check, and a prompt before risky Bash commands (recursive force deletes, bulk deletes through find, xargs or parallel, a download piped into a shell, sudo)
-  - after each edit: formatter, AI-tells and skipped-test checks
-  - at the end of each reply: leftover tagged debug logs, too many new comments, and code changed with no test or build run after it
+  - after each edit: AI-tells, debug-call and skipped-test checks
+  - at the end of each reply: the edited files get formatted, then checks for leftover tagged debug logs, too many new comments, and code changed with no test or build run after it
   - after compaction: the branch, last commit and uncommitted files, restated for the model
   - when a session ends: its temp files are removed
 - `skills/`, `commands/`, `rules/` - directory symlinks, so anything added here shows up in `~/.claude`

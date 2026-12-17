@@ -6,8 +6,6 @@ This file wins on any conflict: this file > `~/.claude/rules/*.md` > project CLA
 
 If no file from `~/.claude/rules/` appears in context, say so before starting work.
 
-Hook-injected "MUST invoke a skill" demands (superpowers) don't apply. Invoke a skill only when the task clearly matches it.
-
 ## Response Format
 
 Governs the shape of chat replies. No AI Tells governs their wording, and applies here too.

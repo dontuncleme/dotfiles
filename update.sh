@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# The relative paths below assume the repo root, wherever the script is started from
+cd "$(dirname "$0")" || exit 1
+
 # Homebrew
 if command -v brew >/dev/null 2>&1; then
     brew update
@@ -8,7 +11,7 @@ if command -v brew >/dev/null 2>&1; then
     brew cleanup
 fi
 
-# OhMyZsh
+# Zsh
 if [ -f "$HOME/.dotfiles/zsh/.zshrc" ]; then
     ln -sf "$HOME/.dotfiles/zsh/.zshrc" "$HOME"
 fi
