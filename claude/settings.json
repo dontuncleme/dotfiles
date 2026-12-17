@@ -229,7 +229,7 @@
   "sandbox": {
     "enabled": true,
     "autoAllowBashIfSandboxed": true,
-    "allowUnsandboxedCommands": false,
+    "allowUnsandboxedCommands": true,
     "network": {
       "allowedDomains": [
         "github.com",
@@ -250,7 +250,8 @@
     },
     "excludedCommands": [
       "brew *",
-      "rex session rename *"
+      "rex session rename *",
+      "gh *"
     ]
   },
   "effortLevel": "high",
