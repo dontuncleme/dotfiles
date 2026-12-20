@@ -45,10 +45,11 @@ if [ -f "$HOME/.dotfiles/claude/CLAUDE.md" ]; then
     ln -sf "$HOME/.dotfiles/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
     ln -sf "$HOME/.dotfiles/claude/settings.json" "$HOME/.claude/settings.json"
     ln -sf "$HOME/.dotfiles/claude/statusline-command.sh" "$HOME/.claude/statusline-command.sh"
-    rm -rf "$HOME/.claude/skills" "$HOME/.claude/commands" "$HOME/.claude/rules"
+    rm -rf "$HOME/.claude/skills" "$HOME/.claude/commands" "$HOME/.claude/rules" "$HOME/.claude/agents"
     ln -sfn "$HOME/.dotfiles/claude/skills" "$HOME/.claude/skills"
     ln -sfn "$HOME/.dotfiles/claude/commands" "$HOME/.claude/commands"
     ln -sfn "$HOME/.dotfiles/claude/rules" "$HOME/.claude/rules"
+    ln -sfn "$HOME/.dotfiles/claude/agents" "$HOME/.claude/agents"
 fi
 
 # Update dotfiles repository

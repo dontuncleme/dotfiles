@@ -28,6 +28,7 @@ Each tool gets its own directory with config files that get symlinked to their e
 | `claude/skills/` | (dir) | `~/.claude/skills/` |
 | `claude/commands/` | (dir) | `~/.claude/commands/` |
 | `claude/rules/` | (dir) | `~/.claude/rules/` |
+| `claude/agents/` | (dir) | `~/.claude/agents/` |
 | `claude/hooks/` | `*.sh`, `post-edit.pl` | not symlinked, `settings.json` calls them by `$HOME/.dotfiles/claude/hooks/` path |
 | `rex/` | `com.superlogical.rex.plist` | imported with `defaults import` (not symlinked), refreshed by `rex/export.sh` |
 
