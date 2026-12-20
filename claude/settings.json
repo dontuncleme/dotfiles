@@ -35,12 +35,7 @@
     ],
     "deny": [
       "mcp__n8n__install_community_node",
-      "mcp__n8n__archive_workflow",
-      "mcp__n8n__publish_workflow",
-      "mcp__n8n__unpublish_workflow",
-      "mcp__n8n__delete_data_table_column",
-      "mcp__n8n__execute_workflow",
-      "Read(**/.env*)",
+      "Read(//**/.env*)",
       "Read(~/.ssh/**)",
       "Read(~/.aws/**)",
       "Read(~/.gnupg/**)",
@@ -50,9 +45,9 @@
       "Read(~/.netrc)",
       "Read(~/.npmrc)",
       "Read(~/.claude/.credentials.json)",
-      "Read(**/.private.zsh)",
+      "Read(//**/.private.zsh)",
       "Edit(~/.ssh/**)",
-      "Edit(**/.private.zsh)",
+      "Edit(//**/.private.zsh)",
       "Skill(caveman:investigate-first)"
     ],
     "ask": [
@@ -226,37 +221,9 @@
       }
     }
   },
-  "sandbox": {
-    "enabled": true,
-    "autoAllowBashIfSandboxed": true,
-    "allowUnsandboxedCommands": true,
-    "network": {
-      "allowedDomains": [
-        "github.com",
-        "api.github.com"
-      ]
-    },
-    "filesystem": {
-      "allowWrite": [
-        "~/Library/Application Support/rtk"
-      ],
-      "denyRead": [
-        "//**/.env*",
-        "//**/.private.zsh"
-      ]
-    },
-    "credentials": {
-      "preset": "standard"
-    },
-    "excludedCommands": [
-      "brew *",
-      "rex session rename *",
-      "gh *"
-    ]
-  },
-  "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5-5": {
+      "effortLevel": "medium",
       "autoCompactWindow": "auto"
     }
   },

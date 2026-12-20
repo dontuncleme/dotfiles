@@ -32,12 +32,13 @@ mkdir -p "$HOME/.claude"
 ln -sf "$HOME/.dotfiles/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
 ln -sf "$HOME/.dotfiles/claude/settings.json" "$HOME/.claude/settings.json"
 ln -sf "$HOME/.dotfiles/claude/statusline-command.sh" "$HOME/.claude/statusline-command.sh"
-# Skills and commands: dir symlinks so anything in the repo shows up in ~/.claude.
+# Skills, commands, rules and agents: dir symlinks so anything in the repo shows up in ~/.claude.
 # Plugins themselves restore from settings.json (enabledPlugins + extraKnownMarketplaces) on first launch.
-rm -rf "$HOME/.claude/skills" "$HOME/.claude/commands" "$HOME/.claude/rules"
+rm -rf "$HOME/.claude/skills" "$HOME/.claude/commands" "$HOME/.claude/rules" "$HOME/.claude/agents"
 ln -sfn "$HOME/.dotfiles/claude/skills" "$HOME/.claude/skills"
 ln -sfn "$HOME/.dotfiles/claude/commands" "$HOME/.claude/commands"
 ln -sfn "$HOME/.dotfiles/claude/rules" "$HOME/.claude/rules"
+ln -sfn "$HOME/.dotfiles/claude/agents" "$HOME/.claude/agents"
 # Third-party skills are gitignored: the skills CLI installs them to ~/.agents/skills and links them into ~/.claude/skills.
 # npx needs node, and fnm only gives one after its env is loaded here and a version is installed.
 eval "$(fnm env --shell bash)"
