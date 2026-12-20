@@ -21,11 +21,17 @@ fi
 source "${ZINIT_HOME}/zinit.zsh"
 
 # zsh plugins
-zinit light zsh-users/zsh-syntax-highlighting
 zinit light zsh-users/zsh-completions
 zinit light zsh-users/zsh-autosuggestions
 zinit light Aloxaf/fzf-tab
 zinit light junegunn/fzf-git.sh
+zinit light MichaelAquilina/zsh-you-should-use
+# highlighting wraps every widget, so it goes after the other plugins
+zinit light zdharma-continuum/fast-syntax-highlighting
+# must load after highlighting
+zinit light zsh-users/zsh-history-substring-search
+bindkey '^[[A' history-substring-search-up
+bindkey '^[[B' history-substring-search-down
 
 # snippets
 zinit snippet OMZL::git.zsh
@@ -74,7 +80,7 @@ alias c='clear'
 }
 
 # private
-[ -f $HOME/.private.zsh ] && source $HOME/.private.zsh
+[ -f $HOME/.dotfiles/zsh/.private.zsh ] && source $HOME/.dotfiles/zsh/.private.zsh
 
 # shell integrations
 eval "$(starship init zsh)"
