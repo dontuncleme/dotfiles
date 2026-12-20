@@ -1,5 +1,5 @@
 # branch that merged work lands in: origin/develop if the repo has one, else the remote default
-_merged_target() {
+gbc_merged_target() {
 	git rev-parse -q --verify refs/remotes/origin/develop >/dev/null && echo origin/develop && return
 	git symbolic-ref -q --short refs/remotes/origin/HEAD && return
 	echo "No origin/develop or origin/HEAD (run: git remote set-head origin -a)" >&2
@@ -14,7 +14,7 @@ unalias gbc 2>/dev/null
 gbc() {
 	local base
 	git fetch --prune origin || return 1
-	base=$(_merged_target) || return 1
+	base=$(gbc_merged_target) || return 1
 	git branch --merged "$base" | grep -vE '^[*+]' | sed 's/^ *//' | grep -vE '^(develop|master|main)$' | grep -vE '^release' | grep -vxF "${base#origin/}" | xargs -r git branch -d
 }
 
@@ -24,7 +24,7 @@ gbcr() {
 	local -a picked
 
 	git fetch --prune origin || return 1
-	base=$(_merged_target) || return 1
+	base=$(gbc_merged_target) || return 1
 	branches=$(git branch -r --merged "$base" --format='%(refname:short)' | sed 's|^origin/||' | grep -vE '^(origin|HEAD|develop|master|main)$' | grep -vE '^release' | grep -vxF "${base#origin/}")
 
 	if [ -z "$branches" ]; then
