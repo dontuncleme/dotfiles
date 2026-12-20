@@ -111,10 +111,10 @@ pbcopy < ~/.ssh/github-personal.pub
 ### Claude Code
 
 - `CLAUDE.md` - global instructions, symlinked to `~/.claude/CLAUDE.md`
-- `settings.json` - model, permissions (secrets denied, commit/push ask first), Bash sandbox, hooks, enabled plugins, marketplace sources, statusline config
+- `settings.json` - model, permissions (secrets denied, commit/push ask first), hooks, enabled plugins, marketplace sources, statusline config
 - `statusline-command.sh` - status bar with the model, repo and branch, 5h and 7d rate limits, context use, session cost and the uncommitted diff size
 - `hooks/` - run by `settings.json` straight from the repo, so they aren't symlinked:
-  - before a tool runs: a secret scan on edits and Bash commands, a commit message check, and a prompt before risky Bash commands (recursive force deletes, bulk deletes through find, xargs or parallel, a download piped into a shell, sudo)
+  - before a tool runs: a secret scan on edits and Bash commands, a commit message check, and a prompt before risky Bash commands (recursive force deletes, bulk deletes through find, xargs or parallel, a download piped into a shell, sudo), and a block on any Bash command that names a `.env*` or `.private.zsh` file
   - after each edit: AI-tells, debug-call and skipped-test checks
   - at the end of each reply: the edited files get formatted, then checks for leftover tagged debug logs, too many new comments, and code changed with no test or build run after it
   - after compaction: the branch, last commit and uncommitted files, restated for the model
