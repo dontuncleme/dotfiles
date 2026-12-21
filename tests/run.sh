@@ -862,6 +862,77 @@ instruction_files_stay_short() {
     return $long
 }
 
+frontmatter_field() {
+    awk -v key="$2" '
+        NR == 1 && $0 != "---" { exit }
+        NR > 1 && $0 == "---" { exit }
+        NR > 1 && index($0, key ": ") == 1 {
+            value = substr($0, length(key) + 3)
+            gsub(/^["\047]|["\047]$/, "", value)
+            print value
+            exit
+        }' "$1"
+}
+
+# Claude skips an agent or command with a bad name or no description, and these load in every project.
+frontmatter_problems() {
+    local problems=0 file name description slug
+    for file in "$1"/agents/*.md "$1"/commands/*.md; do
+        [ -f "$file" ] || continue
+        description=$(frontmatter_field "$file" description)
+        if [ -z "$description" ]; then
+            echo "$file: no description in front matter"
+            problems=1
+        elif [ ${#description} -gt 1024 ]; then
+            echo "$file: description is ${#description} characters, the limit is 1024"
+            problems=1
+        fi
+
+        case "$file" in */commands/*) continue ;; esac
+        name=$(frontmatter_field "$file" name)
+        slug=$(basename "$file" .md)
+        if [ "$name" != "$slug" ]; then
+            echo "$file: name '$name' must match the file name '$slug'"
+            problems=1
+        elif ! printf '%s' "$name" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$'; then
+            echo "$file: name '$name' must be lowercase letters, digits and single hyphens"
+            problems=1
+        fi
+    done
+
+    return $problems
+}
+
+agent_and_command_frontmatter_valid() {
+    frontmatter_problems claude
+}
+
+frontmatter_check_flags_broken_files() {
+    local dir out expected
+    dir=$(tmpdir) || return 1
+    mkdir -p "$dir/agents" "$dir/commands"
+    printf -- '---\nname: good\ndescription: "Fine."\n---\n' >"$dir/agents/good.md"
+    printf -- '---\nname: other\ndescription: Fine.\n---\n' >"$dir/agents/renamed.md"
+    printf -- '---\nname: Bad_Name\ndescription: Fine.\n---\n' >"$dir/agents/Bad_Name.md"
+    printf -- '# No front matter\n' >"$dir/agents/bare.md"
+    printf -- '---\ndescription: %s\n---\n' "$(printf 'x%.0s' $(seq 1025))" >"$dir/commands/long.md"
+    printf -- '---\nargument-hint: <task>\n---\n' >"$dir/commands/nodesc.md"
+
+    out=$(frontmatter_problems "$dir")
+    rm -rf "$dir"
+    for expected in "renamed.md: name 'other'" "Bad_Name.md: name 'Bad_Name' must be lowercase" \
+        "bare.md: no description" "long.md: description is 1025" "nodesc.md: no description"; do
+        case "$out" in *"$expected"*) ;; *)
+            echo "not flagged: $expected"; return 1
+            ;;
+        esac
+    done
+    case "$out" in *good.md*)
+        echo "valid agent flagged: $out"; return 1
+        ;;
+    esac
+}
+
 hooks_are_wired_and_dirs_documented() {
     local missing=0 path
     for path in claude/hooks/*.sh; do
@@ -1044,6 +1115,8 @@ check "settings.json hooks exist" settings_hooks_exist
 check "reminders hook reads the project file" reminders_hook_reads_project_file
 check "hooks are wired and dirs documented" hooks_are_wired_and_dirs_documented
 check "instruction files stay under 200 lines" instruction_files_stay_short
+check "agents and commands have valid front matter" agent_and_command_frontmatter_valid
+check "front matter check flags broken files" frontmatter_check_flags_broken_files
 check "post-edit hook flags a long instruction file" post_edit_flags_long_instruction_file
 
 exit $failed
