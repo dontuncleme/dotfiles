@@ -21,6 +21,7 @@ brew "shfmt"
 brew "starship"
 brew "tree-sitter-cli"
 brew "yt-dlp"
+brew "zizmor"
 brew "zoxide"
 brew "zsh"
 
