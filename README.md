@@ -5,7 +5,10 @@ This repository includes configuration for:
 - [Homebrew](https://brew.sh/) - Package manager for macOS
 - [zinit](https://github.com/zdharma-continuum/zinit) - Zsh plugin manager (loads OhMyZsh snippets)
 - [Starship](https://starship.rs/) - Shell prompt
+- [Neovim](https://neovim.io/) - Editor, set up with LazyVim
 - [Rex](https://www.superlogical.com/rex) - Terminal multiplexer with persistent sessions
+- [Git](https://git-scm.com/) - Shared config, per-folder identities and commit signing through 1Password
+- [rtk](https://www.rtk-ai.app/) - CLI proxy that trims command output to save LLM tokens
 - [Claude Code](https://code.claude.com/docs) - Anthropic's CLI for Claude
 
 ## Installation
