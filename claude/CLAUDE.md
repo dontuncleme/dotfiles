@@ -55,7 +55,7 @@ Applies to anything a human reads: chat replies, code, comments, commits, PRs, d
 
 Governs how the tools get driven. Principles governs the code itself.
 
-- **Non-interactive by default** - commands run with no TTY, so a pager or prompt hangs forever. Pass the suppressing flag on read-only commands (`git --no-pager`, `--no-input`). Never blanket-confirm a destructive one. That needs a real decision
+- **Non-interactive by default** - commands run with no TTY, so a prompt hangs forever. Pass the flag that skips it (`--no-input`). Never blanket-confirm a destructive one. That needs a real decision
 - **Sample before loading** - when surveying, preview a large file's shape before reading it whole. Content you didn't need pollutes attention for everything after it
 - **Externalize as you go** - write findings out at each step instead of carrying them to the end. Throwaway work to the scratchpad, durable facts to memory, never stray files in the repo
 - **Anchor your patterns** - a glob or regex matches more than you meant. Anchor it and test against the real tree before relying on it
@@ -96,11 +96,9 @@ Governs how the tools get driven. Principles governs the code itself.
 
 ## Git Conventions
 
-- Conventional Commits 1.0.0: `<type>[scope]: <description>`
-- Types: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `perf`
+- Conventional Commits 1.0.0, subject in imperative mood. The commit-msg hook checks the format, types and 72-char limit
 - `feat` is for user-facing features only - docs/config/tooling changes are `docs` or `chore`
 - Breaking changes: append `!` or add `BREAKING CHANGE:` footer
-- Subject line ≤72 chars, imperative mood
 - Keep PRs small and focused - one logical change per PR
 
 ## Security

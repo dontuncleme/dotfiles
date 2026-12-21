@@ -2,7 +2,7 @@
 # PreToolUse hook on Bash: denies any command that names a .env* or .private.zsh file
 # (permissions.deny only covers the Read tool, and an "ask" in auto mode goes to the classifier, not to me).
 # Asks before recursive force deletes (except literal paths inside a Claude scratchpad), bulk deletes through find, xargs or parallel,
-# piping a download into a shell, and sudo.
+# piping a download into a shell, sudo, and package installs that add a dependency.
 # Also asks on flags that turn allow-listed read commands into writes or command runs:
 # fd -x/-X, rg --pre, git diff/log/show --output.
 # The delete rules know rm, unlink, shred and `sh -c '...rm...'`. A delete hidden deeper, like a script file, still passes.
@@ -42,6 +42,16 @@ risk=$(printf '%s' "$command" | perl -0777 -ne '
     my $deleter = qr/(?:\S*\/)?(?:rm|unlink|shred)(?![\w-])|(?:ba|z|da|k)?sh\s+-c\s+["\x27][^"\x27]*\b(?:rm|unlink|shred)\b/;
     print "find that deletes files\n" if /$start(?:\S*\/)?find\b(?:\x27[^\x27]*\x27|"[^"]*"|[^;&|\n\x27"])*\s(?:-delete\b|-(?:exec|ok)(?:dir)?\s+$deleter)/;
     print "file list piped into a delete\n" if /$start(?:xargs|parallel)(?:\s+-\S+(?:\s+[^\s-]\S*)?)*\s+$deleter/;
+    # Naming a package adds a dependency. A bare install, or one from -r requirements.txt or -e ., only restores the existing ones.
+    while (/$start(?:npm|pnpm|yarn|bun|pip3?|uv(?:\s+pip)?|poetry|cargo|go|brew|gem)\s+(?:install|i|add|get)\b([^;&|\n]*)/g) {
+        my @words = split " ", $1;
+        while (defined(my $word = shift @words)) {
+            if ($word =~ /^(?:-[rec]|--(?:requirement|editable|constraint))$/) { shift @words; next }
+            next if $word =~ /^-/;
+            print "adds a dependency\n";
+            last;
+        }
+    }
 ' | sort -u | paste -sd ',' -)
 [ -z "$risk" ] && exit 0
 

@@ -10,10 +10,8 @@ Applies when writing or editing source code. Cross-cutting policy lives in `~/.c
 
 ## Comments
 
-- Default to no comment; add one only for the *why* (tradeoffs, gotchas, non-obvious constraints), never to restate code (`// increment i`). Most edits need zero new comments
-- Write them in plain English, the way you would explain it to the colleague reading this next. No note-to-self shorthand, no noun-stacked jargon where a plain sentence works, no restating the call below in other words
-- No docstrings on self-evident functions, no section banners; never explain the same point in both the code and a test name
-- Match the tone/density of comments already in the file; keep them short, one line when possible
+- Default to no comment, only the *why*. The added-lines.sh Stop hook lists every one you add, with what makes one worth keeping
+- Write them in plain English, the way you would explain it to the colleague reading this next. No note-to-self shorthand, no noun-stacked jargon where a plain sentence works
 - Mark a deliberate shortcut (global lock, O(n^2) scan, naive heuristic) as `shortcut: <the limit>, <when to upgrade>`, so `git grep -n 'shortcut:'` lists the debt
 - When you change what code does, fix the comment or doc describing it in the same edit - a stale description is worse than none
 

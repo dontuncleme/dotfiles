@@ -1,8 +1,11 @@
-# Scans for post-edit.sh. Stdin is "<new text>\x1f<old text>". Args: comment-line regex (may be empty), then 1/0 flags for the tells, debug and marker scans.
+# Scans for post-edit.sh. Stdin is "<new text>\x1f<old text>". Args: the edited file, then 1/0 flags for the
+# added comment and test lines, tells, debug and marker scans. The marker flag also turns on the empty-catch scan.
 use strict;
 use warnings;
+use FindBin;
+require "$FindBin::Bin/patterns.pl";
 
-my ($comment_re, $do_tells, $do_debug, $do_markers) = @ARGV;
+my ($file, $do_added, $do_tells, $do_debug, $do_markers) = @ARGV;
 
 local $/;
 my ($new, $old) = split /\x1f/, scalar(<STDIN>) // '', 2;
@@ -27,9 +30,20 @@ if ($do_debug) {
     print 'D:', join(',', sort keys %calls), "\n";
 }
 
-if ($comment_re ne '') {
-    my $count = sub { scalar grep { /$comment_re/ } split /\n/, $_[0] };
-    print 'C:', $count->($new) - $count->($old), "\n";
+sub print_added {
+    my ($re, $tag) = @_;
+    return unless $re;
+    my $matching = sub { map { s/^\s+|\s+$//gr } grep { /$re/ } split /\n/, $_[0] };
+    my %kept;
+    $kept{$_}++ for $matching->($old);
+    for ($matching->($new)) {
+        if ($kept{$_}) { $kept{$_}-- } else { print "$tag:$_\n" }
+    }
+}
+
+if ($do_added) {
+    print_added(Patterns::comment_re($file), 'C');
+    print_added(Patterns::test_re($file), 'N');
 }
 
 if ($do_markers) {
@@ -41,4 +55,12 @@ if ($do_markers) {
         if ($kept{$&}) { $kept{$&}-- } else { $added{$&} = 1 }
     }
     print 'W:', join(',', sort keys %added), "\n";
+
+    my $empty_catch = $file =~ /\.py$/ ? qr/\bexcept\b[^:\n]*:\s*pass\b/
+        : $file =~ /\.(?:[cm]?[jt]sx?|java|kt|swift|cs|dart|php|scala|cc|cpp|hpp)$/ ? qr/\bcatch\b\s*(?:\([^)]*\))?\s*\{\s*\}/
+        : undef;
+    if ($empty_catch) {
+        my $count = sub { my $n = () = $_[0] =~ /$empty_catch/g; $n };
+        print "E:1\n" if $count->($new) > $count->($old);
+    }
 }
