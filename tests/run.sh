@@ -773,6 +773,82 @@ TEXT
     rm -rf "$dir"
 }
 
+deps_hook_asks_on_new_dependency() {
+    local hook=$PWD/claude/hooks/deps.sh dir out
+    dir=$(tmpdir) || return 1
+    decide() { sh "$hook" | jq -r '.hookSpecificOutput.permissionDecision // empty'; }
+    write() {
+        printf '%s' "$2" >"$dir/$1"
+        jq -n --arg f "$dir/$1" --arg c "$3" '{tool_input: {file_path: $f, content: $c}}' | decide
+    }
+    edit() { jq -n --arg f "$dir/$1" --arg o "$2" --arg n "$3" '{tool_input: {file_path: $f, old_string: $o, new_string: $n}}' | decide; }
+
+    added() {
+        [ "$(write "$1" "$2" "$3")" = ask ] || {
+            echo "new dependency in $1 not asked"; return 1
+        }
+        [ -z "$(write "$1" "$3" "$3")" ] || {
+            echo "unchanged $1 asked"; return 1
+        }
+    }
+    added package.json '{"dependencies": {"zod": "^3"}}' '{"dependencies": {"zod": "^3"}, "devDependencies": {"vitest": "^2"}}' || return 1
+    added Brewfile 'brew "jq"' $'brew "jq"\ncask "iterm2"' || return 1
+    added Gemfile "gem 'rails'" $'gem \'rails\'\ngem "pry"' || return 1
+    added requirements-dev.txt 'requests==2.31' $'requests==2.31\nhttpx>=0.27' || return 1
+    added go.mod $'module x\n\nrequire (\n\tgithub.com/a/b v1.0.0\n)' \
+        $'module x\n\nrequire (\n\tgithub.com/a/b v1.0.0\n\tgolang.org/x/sync v0.7.0\n)' || return 1
+    added Cargo.toml $'[package]\nname = "x"\n\n[dependencies]\nserde = "1"' \
+        $'[package]\nname = "x"\n\n[dependencies]\nserde = "1"\n\n[dev-dependencies.tokio]\nversion = "1"' || return 1
+    added pyproject.toml $'[project]\nname = "x"\ndependencies = [\n    "httpx>=0.27",\n]' \
+        $'[project]\nname = "x"\ndependencies = [\n    "httpx>=0.27",\n    "rich",\n]' || return 1
+    added Package.swift '.package(url: "https://github.com/a/b", from: "1.0.0")' \
+        $'.package(url: "https://github.com/a/b", from: "1.0.0"),\n.package(url: "https://github.com/c/d", from: "2.0.0")' || return 1
+    [ -z "$(write Cargo.toml $'[package]\nversion = "1"' $'[package]\nversion = "2"')" ] || {
+        echo "Cargo.toml package version change asked"; return 1
+    }
+
+    printf '{"dependencies": {"zod": "^3"}}' >"$dir/package.json"
+    [ "$(edit package.json '"zod": "^3"' '"zod": "^3", "lodash": "^4"')" = ask ] || {
+        echo "dependency added by Edit not asked"; return 1
+    }
+    [ -z "$(edit package.json '"^3"' '"^4"')" ] || {
+        echo "version bump asked"; return 1
+    }
+    out=$(jq -n --arg f "$dir/package.json" '{tool_input: {file_path: $f, old_string: "\"zod\": \"^3\"", new_string: "\"zod\": \"^3\", \"lodash\": \"^4\""}}' | sh "$hook")
+    case "$out" in *lodash*) ;; *)
+        echo "reason does not name the dependency: $out"; return 1
+        ;;
+    esac
+    [ -z "$(write notes.json '{}' '{"dependencies": {"x": "1"}}')" ] || {
+        echo "file that is not a manifest asked"; return 1
+    }
+
+    rm -rf "$dir"
+}
+
+post_edit_flags_long_instruction_file() {
+    local hook=$PWD/claude/hooks/post-edit.sh dir out
+    dir=$(tmpdir) || return 1
+    run() { jq -n --arg f "$1" '{tool_input: {file_path: $f, new_string: "x"}}' | sh "$hook" 2>&1; }
+    mkdir -p "$dir/rules"
+    seq 201 >"$dir/rules/a.md"
+    seq 200 >"$dir/CLAUDE.md"
+    seq 300 >"$dir/notes.md"
+
+    out=$(run "$dir/rules/a.md")
+    [ $? -eq 2 ] && case "$out" in *201*) ;; *) false ;; esac || {
+        echo "rules file of 201 lines not flagged: $out"; return 1
+    }
+    run "$dir/CLAUDE.md" >/dev/null || {
+        echo "CLAUDE.md of 200 lines flagged"; return 1
+    }
+    run "$dir/notes.md" >/dev/null || {
+        echo "long file that is not an instruction file flagged"; return 1
+    }
+
+    rm -rf "$dir"
+}
+
 instruction_files_stay_short() {
     local long=0 file lines
     for file in CLAUDE.md claude/CLAUDE.md claude/rules/*.md claude/agents/*.md claude/commands/*.md; do
@@ -960,6 +1036,7 @@ check "weakened-checks hook flags skips and disables" weakened_checks_hook_flags
 check "secrets hook blocks before write" secrets_hook_blocks_before_write
 check "commit-msg hook checks format and branch" commit_msg_hook_checks
 check "bash-guard hook asks on risky commands" bash_guard_hook_asks
+check "deps hook asks on a new dependency" deps_hook_asks_on_new_dependency
 check "servers hook flags Bash tool servers" servers_hook_flags_bash_tool_servers
 check "session-end hook clears session files" session_end_hook_clears_session_files
 check "compact hook restates repo state" compact_hook_restates_repo_state
@@ -967,5 +1044,6 @@ check "settings.json hooks exist" settings_hooks_exist
 check "reminders hook reads the project file" reminders_hook_reads_project_file
 check "hooks are wired and dirs documented" hooks_are_wired_and_dirs_documented
 check "instruction files stay under 200 lines" instruction_files_stay_short
+check "post-edit hook flags a long instruction file" post_edit_flags_long_instruction_file
 
 exit $failed

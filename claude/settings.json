@@ -113,6 +113,10 @@
           {
             "type": "command",
             "command": "sh \"$HOME/.dotfiles/claude/hooks/secrets.sh\""
+          },
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/deps.sh\""
           }
         ]
       }

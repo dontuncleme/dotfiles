@@ -1,7 +1,7 @@
 #!/bin/sh
 # PostToolUse hook on Edit|Write|MultiEdit: every per-edit check in one jq and one perl.
 # Queues the file for format.sh and added comment and test lines for added-lines.sh, marks code edits for verify.sh,
-# and exits 2 with AI tells, debug calls, added skip markers or an added empty catch.
+# and exits 2 with AI tells, debug calls, added skip markers, an added empty catch or an instruction file over 200 lines.
 input=$(cat)
 unit=$(printf '\037')
 
@@ -75,10 +75,19 @@ done <<EOF
 $results
 EOF
 
-[ -z "$found$leftovers$added_markers$empty_catch" ] && exit 0
+long=''
+case "$file" in
+    */CLAUDE.md | */AGENTS.md | */SKILL.md | */rules/*.md | */agents/*.md | */commands/*.md)
+        lines=$(($(wc -l <"$file")))
+        [ "$lines" -gt 200 ] && long=$lines
+        ;;
+esac
+
+[ -z "$found$leftovers$added_markers$empty_catch$long" ] && exit 0
 
 [ -n "$found" ] && echo "AI tells in $file: $found. Rewrite per the No AI Tells rules in CLAUDE.md." >&2
 [ -n "$leftovers" ] && echo "Debug leftovers in $file: $leftovers. Remove them unless I asked for logging." >&2
 [ -n "$added_markers" ] && echo "Edit to $file adds $added_markers. That weakens a test or linter: fix the code instead, or tell me why it must stay." >&2
 [ -n "$empty_catch" ] && echo "Edit to $file adds an empty catch. Handle the error or let it propagate, or tell me why it must stay." >&2
+[ -n "$long" ] && echo "$file has $long lines, over the 200-line limit for instruction files. Replace weak content instead of appending." >&2
 exit 2

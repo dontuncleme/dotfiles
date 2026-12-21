@@ -114,8 +114,8 @@ pbcopy < ~/.ssh/github-personal.pub
 - `settings.json` - model, permissions (secrets denied, commit/push ask first), hooks, enabled plugins, marketplace sources, statusline config
 - `statusline-command.sh` - status bar with the model, repo and branch, 5h and 7d rate limits, context use, session cost and the uncommitted diff size
 - `hooks/` - run by `settings.json` straight from the repo, so they aren't symlinked:
-  - before a tool runs: a secret scan on edits and Bash commands, a commit message check, and a prompt before risky Bash commands (recursive force deletes, bulk deletes through find, xargs or parallel, a download piped into a shell, sudo, installing a new package), and a block on any Bash command that names a `.env*` or `.private.zsh` file
-  - after each edit: AI-tells, debug-call, skipped-test and empty-catch checks, plus the project's own reminders for that file (below)
+  - before a tool runs: a secret scan on edits and Bash commands, a commit message check, and a block on any Bash command that names a `.env*` or `.private.zsh` file. Claude has to ask first before risky Bash commands (recursive force deletes, bulk deletes through find, xargs or parallel, a download piped into a shell, sudo, installing a package) and before an edit that adds a dependency to a manifest like `package.json` or `Brewfile`
+  - after each edit: AI-tells, debug-call, skipped-test and empty-catch checks, a warning once an instruction file (`CLAUDE.md`, `SKILL.md`, rules, agents, commands) passes 200 lines, and the project's own reminders for that file (below)
   - at the end of each reply: the edited files get formatted, then checks for leftover tagged debug logs, servers Claude started and left running, and code changed with no test or build run after it. Every new comment and new test gets listed with a note on when it is worth keeping, whether it came from an edit or shows up in the git diff
   - when a session starts: lines already in the git diff are marked as seen, so your own uncommitted comments and tests aren't listed
   - after compaction: the branch, last commit and uncommitted files, restated for the model
