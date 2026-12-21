@@ -1,7 +1,7 @@
 #!/bin/sh
 # PreToolUse hook on Bash: denies any command that names a .env* or .private.zsh file
 # (permissions.deny only covers the Read tool, and an "ask" in auto mode goes to the classifier, not to me).
-# Asks before recursive force deletes, bulk deletes through find, xargs or parallel,
+# Asks before recursive force deletes (except literal paths inside a Claude scratchpad), bulk deletes through find, xargs or parallel,
 # piping a download into a shell, and sudo.
 # Also asks on flags that turn allow-listed read commands into writes or command runs:
 # fd -x/-X, rg --pre, git diff/log/show --output.
@@ -18,7 +18,21 @@ fi
 
 risk=$(printf '%s' "$command" | perl -0777 -ne '
     my $start = qr/(?:^|[;&|(`]|\$\()\s*(?:rtk\s+)?/;
-    print "recursive force delete\n" if /$start(?:\\?\/\S*\/)?rm\b(?=[^;&|\n]*\s(?:-[a-zA-Z]*r|--recursive))(?=[^;&|\n]*\s(?:-[a-zA-Z]*f|--force))/;
+    # rm -rf passes only when every target is a literal path inside a Claude session scratchpad.
+    my $scratch = qr{^(?:/private)?/tmp/claude-\d+/s/\d+/scratchpad(?:/[\w.*-]+)*/?$};
+    while (/$start(?:\\?\/\S*\/)?rm\b([^;&|\n]*)/g) {
+        my $args = $1;
+        next unless $args =~ /\s(?:-[a-zA-Z]*r|--recursive)/ && $args =~ /\s(?:-[a-zA-Z]*f|--force)/;
+        my ($opts, @targets) = (1);
+        for my $t (split " ", $args) {
+            if ($opts && $t eq "--") { $opts = 0; next }
+            next if $opts && $t =~ /^-/;
+            $t =~ s/^(["\x27])(.*)\1$/$2/;
+            push @targets, $t;
+        }
+        my @unsafe = grep { !/$scratch/ || m{(?:^|/)\.\.(?:/|$)} } @targets;
+        print "recursive force delete\n" if !@targets || @unsafe;
+    }
     print "download piped into a shell\n" if /\b(?:curl|wget)\b[^;&\n]*\|\s*(?:sudo\s+)?(?:ba|z|da|k)?sh\b/;
     print "shell run on a downloaded script\n" if /\b(?:ba|z|da|k)?sh\s+(?:-c\s+["\x27]?\$\(|<\()\s*(?:curl|wget)\b/;
     print "sudo\n" if /$start sudo\b/x;

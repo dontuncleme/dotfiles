@@ -535,7 +535,10 @@ bash_guard_hook_asks() {
         'find . -exec unlink {} \;' "ls | xargs -I{} sh -c 'rm -rf {}'" 'ls | xargs unlink' 'ls | parallel rm' \
         "find . -name 'a|b' -delete" 'find . -name "x;y" -exec rm {} +' 'find . -ok rm {} \;' \
         'fd -e tmp -x rm {}' 'fd . -X wc -l' 'rtk fd --exec echo {}' 'fd --exec-batch ls' \
-        'rg --pre ./x foo' 'rg -n --pre=cat foo' 'git diff --output=/tmp/x' 'git log -p --output out.txt'; do
+        'rg --pre ./x foo' 'rg -n --pre=cat foo' 'git diff --output=/tmp/x' 'git log -p --output out.txt' \
+        'rm -rf $S' 'rm -rf /private/tmp/claude-501' 'rm -rf /private/tmp/claude-501/s/1/scratchpad/../../x' \
+        'rm -rf /private/tmp/claude-501/s/1/scratchpad/x ~' 'rm -rf -- /private/tmp/claude-501/s/1/scratchpad/x -y' \
+        'rm -rf /private/tmp/claude-501/s/1/scratchpad/x; rm -rf build'; do
         out=$(run "$cmd")
         case "$out" in *'"ask"'*) ;; *)
             echo "not asked: $cmd"; return 1
@@ -557,7 +560,8 @@ bash_guard_hook_asks() {
         'echo -delete' 'git commit -m "drop find -delete"' 'echo "find . -delete"' 'ls | xargs rm-cache' \
         'grep -rn process.env src' 'echo $ENV' 'cat zsh/.private.zsh.default' 'cat app.environment' \
         'fd -e ts' 'fd -H -t f x' 'rg --pretty foo' 'rg -n --pre-glob "*.gz" foo' 'git diff --stat' \
-        'git diff --output-indicator-new=+'; do
+        'git diff --output-indicator-new=+' 'rm -rf /private/tmp/claude-501/s/683403506935/scratchpad/merge' \
+        'S=x && rm -rf "/private/tmp/claude-501/s/1/scratchpad/a" /tmp/claude-501/s/1/scratchpad/b/* && mkdir -p x'; do
         out=$(run "$cmd")
         [ -z "$out" ] || {
             echo "asked on safe command: $cmd"; return 1
