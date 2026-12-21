@@ -11,9 +11,9 @@
 	<key>Workspace.appearance</key>
 	<string>dark</string>
 	<key>Workspace.cursorShader</key>
-	<string>warp</string>
+	<string>gradient</string>
 	<key>Workspace.cursorShadersEnabled</key>
-	<true/>
+	<false/>
 	<key>Workspace.customThemes</key>
 	<data>
 	W3siY3JlYXRlZEF0Ijo4MTY2ODg0NTIuOTM1MDIyLCJzb3VyY2UiOnsiZ2hvc3R0eUZp
@@ -603,6 +603,8 @@
 	<string>block</string>
 	<key>Workspace.terminalCursorStyleForced</key>
 	<false/>
+	<key>Workspace.terminalCursorThickness</key>
+	<real>1.0</real>
 	<key>Workspace.terminalFontName</key>
 	<string>FiraCode Nerd Font Mono</string>
 	<key>Workspace.terminalFontPointSize</key>
