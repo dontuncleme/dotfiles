@@ -1,7 +1,7 @@
 ---
 name: unuk
 description: Implements a code change from an approved spec file written by /dzed. Also applies review findings in later rounds. Use only from /dzed.
-model: sonnet
+model: opus
 effort: medium
 ---
 
