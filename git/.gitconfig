@@ -37,8 +37,6 @@
     # https://developer.1password.com/docs/ssh/git-commit-signing/
     program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
 [pull]
-    # https://blog.gitbutler.com/how-git-core-devs-configure-git#better-pulling
-    rebase = true
     # a branch only ahead of its remote stays as it is, so a merge commit is never flattened.
     # diverged: stop and pick git pull --rebase or --no-rebase by hand
     ff = only
