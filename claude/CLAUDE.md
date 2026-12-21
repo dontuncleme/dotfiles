@@ -41,13 +41,13 @@ Applies to anything a human reads: chat replies, code, comments, commits, PRs, d
 
 ## Principles
 
-- **TDD** - where a test framework exists, new features start with a failing test
+- **New behaviour has a test** - where a test framework exists, every new feature ships with a test that fails without the change
 - **No framework still means a check** - new non-trivial logic (branch, loop, parser, money, security) leaves one small test or an assert-based self-check. Trivial changes need none
 - **Tests need an independent truth** - expected values come from a known-good literal, a worked example or the spec, never recomputed the way the code does. A mock returns only what the real dependency can
-- **Minimal solution, complete change** - touch only what's necessary, but first list every place the change must reach (callers, tests, fixtures, config, exports) and finish all of them. Check what it could break for users: data it would destroy or expose, callers that stop working. Every changed line traces back to the request
+- **Minimal solution, complete change** - touch only what's necessary, and the change reaches every place it must (callers, tests, fixtures, config, exports). Check what it could break for users: data it would destroy or expose, callers that stop working. Every changed line traces back to the request
 - **Linters own style** - don't hand-fix what the formatter handles; layout rules it can't enforce live in `rules/code.md`
 - **Respect existing code** - read before editing, match existing patterns, don't introduce new libraries/patterns when the codebase already has a way
-- **Reuse ladder** - before writing, climb and stop at the first that holds: does it need to exist at all? already in this codebase? then stdlib? then native feature? then an already-installed dep? only then write the minimum
+- **No reinvention** - new code exists only when the need is real and nothing in this codebase, stdlib, the platform or an installed dep covers it. Then it is the minimum
 - **Deletion over addition** - prefer removing code to adding it; fewest files
 - **Minimalism has limits** - never skimp on trust-boundary validation, security, error handling that prevents data loss, accessibility, or anything explicitly asked
 
@@ -55,11 +55,11 @@ Applies to anything a human reads: chat replies, code, comments, commits, PRs, d
 
 Governs how the tools get driven. Principles governs the code itself.
 
-- **Non-interactive by default** - commands run with no TTY, so a pager or prompt hangs forever. Pass the suppressing flag on read-only commands (`git --no-pager`, `--no-input`). Never blanket-confirm a destructive one. That needs a real decision
-- **Sample before loading** - when surveying, preview a large file's shape before reading it whole. Content you didn't need pollutes attention for everything after it
+- **Non-interactive by default** - commands run with no TTY, so a prompt hangs forever. Pass the flag that skips it (`--no-input`). Never blanket-confirm a destructive one. That needs a real decision
+- **Context holds only what the task needs** - a large file is not read whole when its shape or one part answers the question. Content you didn't need pollutes attention for everything after it
 - **Externalize as you go** - write findings out at each step instead of carrying them to the end. Throwaway work to the scratchpad, durable facts to memory, never stray files in the repo
 - **Anchor your patterns** - a glob or regex matches more than you meant. Anchor it and test against the real tree before relying on it
-- **Two strikes means wrong approach** - after two failed attempts at the same thing, stop patching and re-approach. The context is full of failed paths by then
+- **No patch loops** - a fix that failed twice is not tried a third time in the same form. The context is full of failed paths by then
 - **A live process owns its config in memory** - it rewrites the whole file from that snapshot, so an outside edit is both unseen and liable to be overwritten. Restart it, and verify from a fresh process
 - **Hook feedback is a rule** - hook output (exit 2, a blocked stop) means fix the code. A clear false positive gets one line saying why, then move on, never a loop of retries
 - **Re-read, don't recall** - once a file's content has scrolled out of context, read it again instead of working from memory of it
@@ -85,7 +85,7 @@ Governs how the tools get driven. Principles governs the code itself.
 
 ## Verification
 
-- Name the check before writing code - if nothing produces a pass or fail for this task, say so before starting, not after
+- Every task has a check that gives pass or fail. If none exists, I hear it at the start, not at the end
 - Never claim done/fixed/passing without running it and seeing output
 - Evidence before assertions - quote the result, don't assume
 - Never weaken, skip, or delete a test or loosen a linter/formatter config to make it pass - fix the code
@@ -96,11 +96,9 @@ Governs how the tools get driven. Principles governs the code itself.
 
 ## Git Conventions
 
-- Conventional Commits 1.0.0: `<type>[scope]: <description>`
-- Types: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `perf`
+- Conventional Commits 1.0.0, subject in imperative mood. The commit-msg hook checks the format, types and 72-char limit
 - `feat` is for user-facing features only - docs/config/tooling changes are `docs` or `chore`
 - Breaking changes: append `!` or add `BREAKING CHANGE:` footer
-- Subject line ≤72 chars, imperative mood
 - Keep PRs small and focused - one logical change per PR
 
 ## Security
@@ -114,7 +112,7 @@ Governs how the tools get driven. Principles governs the code itself.
 
 At the end of each plan, give me a list of unresolved questions to answer, if any. Extremely concise.
 
-- Plan when the change spans files, the approach is unclear, or the code is unfamiliar. Go direct when the diff fits in one sentence
+- A change that spans files, has an unclear approach, or touches unfamiliar code gets a plan I see before edits. A diff that fits in one sentence needs none
 - A plan is the whole brief: it runs in a fresh context on a smaller model that sees nothing else. Name the files to touch, what is out of scope, the exact check commands, and what "done" looks like
 - Subagent briefs follow the same shape, plus a report back: files changed, commands run with results, risks left. Blocked means report with evidence, not a new plan
 - Run subagents in parallel only when their files do not overlap. Otherwise run them in order

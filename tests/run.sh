@@ -225,58 +225,142 @@ debug_probe_hook_blocks_once() {
     rm -rf "$dir"
 }
 
-comments_hook_counts_new_comments() {
-    local hook=claude/hooks/comments.sh dir
-    dir=$(tmpdir) || return 1
-    record() { echo "{\"session_id\":\"t1\",\"tool_input\":$1}" | TMPDIR=$dir sh claude/hooks/post-edit.sh; }
-    stop() { echo "{\"session_id\":\"t1\",\"stop_hook_active\":${1:-false}}" | TMPDIR=$dir sh "$hook" run 2>&1; }
+comments_hook_lists_new_comments() {
+    local hook=claude/hooks/added-lines.sh dir errors
+    dir=$(tmpdir) && dir=$(cd "$dir" && pwd -P) || return 1
+    edit() {
+        jq -n --arg f "$1" --arg n "$2" --arg o "${3-}" '{session_id: "t1", tool_input: {file_path: $f, new_string: $n, old_string: $o}}' |
+            TMPDIR=$dir sh claude/hooks/post-edit.sh
+    }
+    stop() { echo "{\"session_id\":\"t1\",\"stop_hook_active\":${1:-false}}" | TMPDIR=$dir sh "$hook" comments 2>&1; }
 
-    record '{"file_path":"/x/a.js","new_string":"// one\nx()\n/* two\n * three */\n// four\n// five\n// six"}'
-    local errors
+    printf 'x()\n// one\ny()\n/* two\n * three */\n' >"$dir/a.js"
+    edit "$dir/a.js" $'// one\ny()\n/* two\n * three */'
     errors=$(stop)
     [ $? -eq 2 ] || {
-        echo "6 new comments not flagged"; return 1
+        echo "new comments not flagged"; return 1
     }
-    case "$errors" in *a.js*) ;; *)
-        echo "file not named: $errors"; return 1
+    case "$errors" in *"$dir/a.js:2: // one"*"$dir/a.js:4: /* two"*"$dir/a.js:5: * three */"*) ;; *)
+        echo "comment lines not listed with line numbers: $errors"; return 1
         ;;
     esac
     stop >/dev/null || {
         echo "queue not cleared after block"; return 1
     }
 
-    record '{"file_path":"/x/a.js","old_string":"// a\n// b\n// c","new_string":"// a\n// b\n// c\ny()"}'
+    edit "$dir/a.js" '// one'
     stop >/dev/null || {
-        echo "comments kept from old_string counted as new"; return 1
+        echo "same comment flagged again later in the session"; return 1
     }
 
-    record '{"file_path":"/x/a.sh","content":"#!/bin/sh\n# one\necho hi"}'
-    record '{"file_path":"/x/a.py","new_string":"# two\nx = 1"}'
+    printf '// a\nz()\n' >"$dir/b.js"
+    edit "$dir/b.js" $'// a\nz()' '// a'
     stop >/dev/null || {
-        echo "2 comments or shebang flagged"; return 1
+        echo "comment kept from old_string flagged"; return 1
     }
 
-    record '{"file_path":"/x/a.c","new_string":"*p = 1;\n*q = 2;\n*r = 3;"}'
+    printf 'q()\n' >"$dir/c.js"
+    edit "$dir/c.js" $'// gone\nq()'
     stop >/dev/null || {
-        echo "pointer writes counted as comments"; return 1
+        echo "comment no longer in the file flagged"; return 1
     }
 
-    record '{"file_path":"/x/a.md","content":"# h1\n# h2\n# h3"}'
+    printf '#!/bin/sh\necho hi\n' >"$dir/d.sh"
+    printf '# h1\n' >"$dir/e.md"
+    printf '*p = 1;\n' >"$dir/f.c"
+    edit "$dir/d.sh" $'#!/bin/sh\necho hi'
+    edit "$dir/e.md" '# h1'
+    edit "$dir/f.c" '*p = 1;'
+    edit /private/tmp/claude-501/s/1/scratchpad/e2e.js '// 1'
     stop >/dev/null || {
-        echo "markdown headings counted as comments"; return 1
+        echo "shebang, markdown heading, pointer write or scratchpad flagged"; return 1
     }
 
-    record '{"file_path":"/private/tmp/claude-501/s/1/scratchpad/e2e.js","new_string":"// 1\n// 2\n// 3\n// 4\n// 5\n// 6"}'
-    stop >/dev/null || {
-        echo "scratchpad comments counted"; return 1
-    }
-
-    record '{"file_path":"/x/a.js","new_string":"// 1\n// 2\n// 3\n// 4\n// 5\n// 6"}'
+    printf '// six\n' >"$dir/g.js"
+    edit "$dir/g.js" '// six'
     stop true >/dev/null || {
         echo "blocked twice in one reply"; return 1
     }
     [ ! -e "$dir/claude-comments-t1" ] || {
         echo "queue not cleared on retry"; return 1
+    }
+
+    rm -rf "$dir"
+}
+
+new_tests_hook_lists_new_tests() {
+    local hook=claude/hooks/added-lines.sh dir errors
+    dir=$(tmpdir) || return 1
+    edit() {
+        jq -n --arg f "$1" --arg n "$2" --arg o "${3-}" '{session_id: "t1", tool_input: {file_path: $f, new_string: $n, old_string: $o}}' |
+            TMPDIR=$dir sh claude/hooks/post-edit.sh
+    }
+    stop() { echo '{"session_id":"t1","stop_hook_active":false}' | TMPDIR=$dir sh "$hook" tests 2>&1; }
+
+    printf "describe('a', () => {\n  it('adds', () => {})\n  test.each([1])('runs', () => {})\n})\n" >"$dir/a.test.js"
+    printf 'def test_one():\n    pass\n' >"$dir/test_b.py"
+    printf '#[test]\nfn adds() {}\n' >"$dir/c.rs"
+    printf '@Test func adds() {}\n' >"$dir/ATests.swift"
+    edit "$dir/a.test.js" $'  it(\'adds\', () => {})\n  test.each([1])(\'runs\', () => {})'
+    edit "$dir/test_b.py" $'def test_one():\n    pass'
+    edit "$dir/c.rs" $'#[test]\nfn adds() {}'
+    edit "$dir/ATests.swift" '@Test func adds() {}'
+    errors=$(stop)
+    [ $? -eq 2 ] || {
+        echo "new tests not flagged"; return 1
+    }
+    case "$errors" in *"a.test.js:2: it('adds'"*"a.test.js:3: test.each"*"test_b.py:1: def test_one"*"c.rs:1: #[test]"*"ATests.swift:1: @Test func"*) ;; *)
+        echo "new tests not listed: $errors"; return 1
+        ;;
+    esac
+
+    printf "it('x', () => {})\n" >"$dir/d.js"
+    printf "  it('kept', () => {})\n  expect(1)\n" >"$dir/e.test.js"
+    edit "$dir/d.js" "it('x', () => {})"
+    edit "$dir/e.test.js" $'  it(\'kept\', () => {})\n  expect(1)' "  it('kept', () => {})"
+    stop >/dev/null || {
+        echo "test call outside a test file or kept test flagged"; return 1
+    }
+
+    rm -rf "$dir"
+}
+
+added_lines_hook_reads_git_diff() {
+    local hook=$PWD/claude/hooks/added-lines.sh dir repo errors
+    dir=$(tmpdir) || return 1
+    repo=$(cd "$dir" && pwd -P)/repo
+    hook_input() { jq -n --arg cwd "$repo" '{session_id: "t1", cwd: $cwd, stop_hook_active: false}'; }
+    stop() { hook_input | TMPDIR=$dir sh "$hook" "$1" 2>&1; }
+
+    git init -q "$repo" && printf 'x()\n' >"$repo/a.js" && printf "y()\n" >"$repo/é.js"
+    git -C "$repo" add a.js é.js && git -C "$repo" -c user.name=t -c user.email=t@t commit -q -m init || return 1
+    printf 'x()\n// note from before the session\n' >"$repo/a.js"
+    hook_input | TMPDIR=$dir sh "$hook" baseline || {
+        echo "baseline failed"; return 1
+    }
+
+    printf 'x()\n// note from before the session\n// written through Bash\n' >"$repo/a.js"
+    printf 'y()\n// accented name\n' >"$repo/é.js"
+    printf "it('runs', () => {})\n" >"$repo/b.test.js"
+    errors=$(stop comments)
+    [ $? -eq 2 ] || {
+        echo "comment written outside Edit not flagged"; return 1
+    }
+    case "$errors" in *"$repo/a.js:3: // written through Bash"*"$repo/é.js:2: // accented name"*) ;; *)
+        echo "comment from the diff not listed: $errors"; return 1
+        ;;
+    esac
+    case "$errors" in *"before the session"*)
+        echo "comment from before the session flagged: $errors"; return 1
+        ;;
+    esac
+    errors=$(stop tests)
+    case "$errors" in *"$repo/b.test.js:1: it('runs'"*) ;; *)
+        echo "test in an untracked file not listed: $errors"; return 1
+        ;;
+    esac
+    stop comments >/dev/null || {
+        echo "same diff comment flagged twice"; return 1
     }
 
     rm -rf "$dir"
@@ -387,6 +471,25 @@ weakened_checks_hook_flags() {
     echo "{\"tool_input\":{\"file_path\":\"/x/a.test.ts\",\"content\":\"$only\"},\"tool_response\":{\"type\":\"create\"}}" | sh "$hook" 2>/dev/null
     [ $? -eq 2 ] || {
         echo "marker in a new file not flagged"; return 1
+    }
+
+    edit() { jq -n --arg f "$1" --arg n "$2" --arg o "${3-}" '{tool_input: {file_path: $f, new_string: $n, old_string: $o}}' | sh "$hook" 2>&1; }
+    for case in 'a.ts|try { f() } catch (e) {}' $'a.swift|do {\n} catch {\n}' $'a.py|try:\n    f()\nexcept ValueError:\n    pass' \
+        'a.py|except Exception: pass'; do
+        out=$(edit "/x/${case%%|*}" "${case#*|}")
+        case "$out" in *'empty catch'*) ;; *)
+            echo "empty catch not flagged: $case"; return 1
+            ;;
+        esac
+    done
+    edit /x/a.ts 'try { f() } catch (e) { log(e) }' || {
+        echo "catch with a body flagged"; return 1
+    }
+    edit /x/a.ts 'try { g() } catch {}' 'try { f() } catch {}' || {
+        echo "empty catch kept from old_string flagged"; return 1
+    }
+    edit /x/a.sh "echo 'catch (e) {}'" || {
+        echo "empty catch in a language without try flagged"; return 1
     }
 
     local broken
@@ -538,7 +641,10 @@ bash_guard_hook_asks() {
         'rg --pre ./x foo' 'rg -n --pre=cat foo' 'git diff --output=/tmp/x' 'git log -p --output out.txt' \
         'rm -rf $S' 'rm -rf /private/tmp/claude-501' 'rm -rf /private/tmp/claude-501/s/1/scratchpad/../../x' \
         'rm -rf /private/tmp/claude-501/s/1/scratchpad/x ~' 'rm -rf -- /private/tmp/claude-501/s/1/scratchpad/x -y' \
-        'rm -rf /private/tmp/claude-501/s/1/scratchpad/x; rm -rf build'; do
+        'rm -rf /private/tmp/claude-501/s/1/scratchpad/x; rm -rf build' \
+        'npm install lodash' 'npm i -D vitest' 'pnpm add zod' 'yarn add react' 'bun add x' 'pip install requests' \
+        'uv pip install httpx' 'uv add httpx' 'poetry add x' 'cargo add serde' 'go get github.com/x/y' \
+        'brew install jq' 'gem install rails' 'cd app && pnpm add -D x'; do
         out=$(run "$cmd")
         case "$out" in *'"ask"'*) ;; *)
             echo "not asked: $cmd"; return 1
@@ -561,7 +667,10 @@ bash_guard_hook_asks() {
         'grep -rn process.env src' 'echo $ENV' 'cat zsh/.private.zsh.default' 'cat app.environment' \
         'fd -e ts' 'fd -H -t f x' 'rg --pretty foo' 'rg -n --pre-glob "*.gz" foo' 'git diff --stat' \
         'git diff --output-indicator-new=+' 'rm -rf /private/tmp/claude-501/s/683403506935/scratchpad/merge' \
-        'S=x && rm -rf "/private/tmp/claude-501/s/1/scratchpad/a" /tmp/claude-501/s/1/scratchpad/b/* && mkdir -p x'; do
+        'S=x && rm -rf "/private/tmp/claude-501/s/1/scratchpad/a" /tmp/claude-501/s/1/scratchpad/b/* && mkdir -p x' \
+        'npm install' 'npm ci' 'npm init -y' 'pnpm install --frozen-lockfile' 'pnpm i' 'yarn install' \
+        'pip install -r requirements.txt' 'pip install -e .' 'uv sync' 'brew list' 'brew bundle' 'bundle install' \
+        'echo npm install lodash'; do
         out=$(run "$cmd")
         [ -z "$out" ] || {
             echo "asked on safe command: $cmd"; return 1
@@ -569,17 +678,219 @@ bash_guard_hook_asks() {
     done
 }
 
+servers_hook_flags_bash_tool_servers() {
+    local hook=claude/hooks/servers.sh dir claude out shell
+    dir=$(tmpdir) || return 1
+    # Stands in for Claude: one listener under a shell like the Bash tool's, one under a plain shell like an MCP server.
+    # The ": ... ; :" around perl keeps sh from exec-ing it, so that shell stays in the parent chain.
+    cat >"$dir/claude" <<'SCRIPT'
+listen() {
+    sh -c ": $1; perl -MIO::Socket::INET -e 'my \$socket = IO::Socket::INET->new(Listen => 1, LocalAddr => \"127.0.0.1:0\") or die; sleep 30'; :" &
+}
+listen /x/.claude/shell-snapshots/snapshot-zsh-t.sh
+listen /x/mcp-server
+wait
+SCRIPT
+    sh "$dir/claude" &
+    claude=$!
+    sleep 1
+    run() { echo "{\"session_id\":\"${3:-t1}\",\"stop_hook_active\":${2:-false}}" | TMPDIR=$dir CLAUDE_PID=$1 sh "$hook" 2>&1; }
+    cleanup() {
+        for shell in $(pgrep -P "$claude"); do pkill -P "$shell"; done
+        kill "$claude"
+        rm -rf "$dir"
+    }
+
+    out=$(run "$claude")
+    [ $? -eq 2 ] || {
+        cleanup
+        echo "server from a Bash tool shell not flagged"; return 1
+    }
+    [ "$(printf '%s\n' "$out" | grep -c '^PID ')" -eq 1 ] || {
+        cleanup
+        echo "expected only the Bash tool server: $out"; return 1
+    }
+    run "$claude" true >/dev/null || {
+        cleanup
+        echo "blocked twice in one reply"; return 1
+    }
+    run "$claude" >/dev/null || {
+        cleanup
+        echo "server already reported blocks again in a later reply"; return 1
+    }
+    run "$claude" false t2 >/dev/null
+    [ $? -eq 2 ] || {
+        cleanup
+        echo "server reported in one session skipped in another"; return 1
+    }
+    run 1 >/dev/null || {
+        cleanup
+        echo "server of another Claude process flagged"; return 1
+    }
+
+    cleanup
+}
+
+reminders_hook_reads_project_file() {
+    local hook=$PWD/claude/hooks/reminders.sh dir out
+    dir=$(tmpdir) || return 1
+    remind() { jq -n --arg f "$1" '{tool_input: {file_path: $f}}' | HOME=$dir/home sh "$hook" | jq -r '.hookSpecificOutput.additionalContext // empty'; }
+    mkdir -p "$dir/proj/.claude" "$dir/proj/src/ui" "$dir/home/.claude" "$dir/bare"
+    cat >"$dir/proj/.claude/reminders" <<'TEXT'
+# Comments and blank lines are skipped.
+
+src/ui/*.svelte src/404.html: The error page has a static copy, change both.
+src/ui/*: UI changes need a story.
+TEXT
+    echo '*: from home' >"$dir/home/.claude/reminders"
+
+    out=$(remind "$dir/proj/src/ui/fatal.svelte")
+    [ "$out" = $'The error page has a static copy, change both.\nUI changes need a story.' ] || {
+        echo "wrong notes for a file two lines match: $out"; return 1
+    }
+    out=$(remind "$dir/proj/src/404.html")
+    [ "$out" = 'The error page has a static copy, change both.' ] || {
+        echo "second glob of a line not matched: $out"; return 1
+    }
+    out=$(remind "$dir/proj/src/main.js")
+    [ -z "$out" ] || {
+        echo "note for a file no glob matches: $out"; return 1
+    }
+    out=$(remind "$dir/bare/a.js")
+    [ -z "$out" ] || {
+        echo "note without a project reminders file: $out"; return 1
+    }
+    out=$(remind "$dir/home/a.js")
+    [ -z "$out" ] || {
+        echo "reminders in the home .claude folder read as a project file: $out"; return 1
+    }
+    # perl alarm stands in for timeout(1), which macOS lacks.
+    # Run from a folder with no .claude/reminders, or "." finds this repo's own file and hides the loop.
+    (cd "$dir/bare" && jq -n '{tool_input: {file_path: "rel/a.js"}}' | perl -e 'alarm 3; exec @ARGV' sh "$hook" >/dev/null) || {
+        echo "relative path did not exit cleanly"; return 1
+    }
+
+    rm -rf "$dir"
+}
+
+deps_hook_asks_on_new_dependency() {
+    local hook=$PWD/claude/hooks/deps.sh dir out
+    dir=$(tmpdir) || return 1
+    decide() { sh "$hook" | jq -r '.hookSpecificOutput.permissionDecision // empty'; }
+    write() {
+        printf '%s' "$2" >"$dir/$1"
+        jq -n --arg f "$dir/$1" --arg c "$3" '{tool_input: {file_path: $f, content: $c}}' | decide
+    }
+    edit() { jq -n --arg f "$dir/$1" --arg o "$2" --arg n "$3" '{tool_input: {file_path: $f, old_string: $o, new_string: $n}}' | decide; }
+
+    added() {
+        [ "$(write "$1" "$2" "$3")" = ask ] || {
+            echo "new dependency in $1 not asked"; return 1
+        }
+        [ -z "$(write "$1" "$3" "$3")" ] || {
+            echo "unchanged $1 asked"; return 1
+        }
+    }
+    added package.json '{"dependencies": {"zod": "^3"}}' '{"dependencies": {"zod": "^3"}, "devDependencies": {"vitest": "^2"}}' || return 1
+    added Brewfile 'brew "jq"' $'brew "jq"\ncask "iterm2"' || return 1
+    added Gemfile "gem 'rails'" $'gem \'rails\'\ngem "pry"' || return 1
+    added requirements-dev.txt 'requests==2.31' $'requests==2.31\nhttpx>=0.27' || return 1
+    added go.mod $'module x\n\nrequire (\n\tgithub.com/a/b v1.0.0\n)' \
+        $'module x\n\nrequire (\n\tgithub.com/a/b v1.0.0\n\tgolang.org/x/sync v0.7.0\n)' || return 1
+    added Cargo.toml $'[package]\nname = "x"\n\n[dependencies]\nserde = "1"' \
+        $'[package]\nname = "x"\n\n[dependencies]\nserde = "1"\n\n[dev-dependencies.tokio]\nversion = "1"' || return 1
+    added pyproject.toml $'[project]\nname = "x"\ndependencies = [\n    "httpx>=0.27",\n]' \
+        $'[project]\nname = "x"\ndependencies = [\n    "httpx>=0.27",\n    "rich",\n]' || return 1
+    added Package.swift '.package(url: "https://github.com/a/b", from: "1.0.0")' \
+        $'.package(url: "https://github.com/a/b", from: "1.0.0"),\n.package(url: "https://github.com/c/d", from: "2.0.0")' || return 1
+    [ -z "$(write Cargo.toml $'[package]\nversion = "1"' $'[package]\nversion = "2"')" ] || {
+        echo "Cargo.toml package version change asked"; return 1
+    }
+
+    printf '{"dependencies": {"zod": "^3"}}' >"$dir/package.json"
+    [ "$(edit package.json '"zod": "^3"' '"zod": "^3", "lodash": "^4"')" = ask ] || {
+        echo "dependency added by Edit not asked"; return 1
+    }
+    [ -z "$(edit package.json '"^3"' '"^4"')" ] || {
+        echo "version bump asked"; return 1
+    }
+    out=$(jq -n --arg f "$dir/package.json" '{tool_input: {file_path: $f, old_string: "\"zod\": \"^3\"", new_string: "\"zod\": \"^3\", \"lodash\": \"^4\""}}' | sh "$hook")
+    case "$out" in *lodash*) ;; *)
+        echo "reason does not name the dependency: $out"; return 1
+        ;;
+    esac
+    [ -z "$(write notes.json '{}' '{"dependencies": {"x": "1"}}')" ] || {
+        echo "file that is not a manifest asked"; return 1
+    }
+
+    rm -rf "$dir"
+}
+
+post_edit_flags_long_instruction_file() {
+    local hook=$PWD/claude/hooks/post-edit.sh dir out
+    dir=$(tmpdir) || return 1
+    run() { jq -n --arg f "$1" '{tool_input: {file_path: $f, new_string: "x"}}' | sh "$hook" 2>&1; }
+    mkdir -p "$dir/rules"
+    seq 201 >"$dir/rules/a.md"
+    seq 200 >"$dir/CLAUDE.md"
+    seq 300 >"$dir/notes.md"
+
+    out=$(run "$dir/rules/a.md")
+    [ $? -eq 2 ] && case "$out" in *201*) ;; *) false ;; esac || {
+        echo "rules file of 201 lines not flagged: $out"; return 1
+    }
+    run "$dir/CLAUDE.md" >/dev/null || {
+        echo "CLAUDE.md of 200 lines flagged"; return 1
+    }
+    run "$dir/notes.md" >/dev/null || {
+        echo "long file that is not an instruction file flagged"; return 1
+    }
+
+    rm -rf "$dir"
+}
+
+instruction_files_stay_short() {
+    local long=0 file lines
+    for file in CLAUDE.md claude/CLAUDE.md claude/rules/*.md claude/agents/*.md claude/commands/*.md; do
+        lines=$(wc -l <"$file")
+        [ "$lines" -le 200 ] || {
+            echo "$file has $lines lines, the limit is 200"
+            long=1
+        }
+    done
+
+    return $long
+}
+
+hooks_are_wired_and_dirs_documented() {
+    local missing=0 path
+    for path in claude/hooks/*.sh; do
+        jq -r '.. | .command? // empty' claude/settings.json | grep -q -F "$path" || {
+            echo "not in claude/settings.json: $path"
+            missing=1
+        }
+    done
+    for path in $(git ls-files | awk -F/ 'NF > 1 && $1 !~ /^\./ { print $1 "/" } NF > 2 && $1 == "claude" { print $1 "/" $2 "/" }' | sort -u); do
+        grep -q -F "\`$path" CLAUDE.md || {
+            echo "not in CLAUDE.md: $path"
+            missing=1
+        }
+    done
+
+    return $missing
+}
+
 session_end_hook_clears_session_files() {
     local hook=claude/hooks/session-end.sh dir name
     dir=$(tmpdir) || return 1
-    for name in claude-format-t1 claude-comments-t1 claude-unverified-t1 claude-format-t2; do
+    for name in claude-format-t1 claude-comments-t1 claude-comments-seen-t1 claude-tests-t1 claude-tests-seen-t1 claude-unverified-t1 claude-servers-seen-t1 claude-format-t2; do
         : >"$dir/$name"
     done
 
     echo '{"session_id":"t1"}' | TMPDIR=$dir sh "$hook" || {
         echo "hook failed"; return 1
     }
-    for name in claude-format-t1 claude-comments-t1 claude-unverified-t1; do
+    for name in claude-format-t1 claude-comments-t1 claude-comments-seen-t1 claude-tests-t1 claude-tests-seen-t1 claude-unverified-t1 claude-servers-seen-t1; do
         [ ! -e "$dir/$name" ] || {
             echo "left behind: $name"; return 1
         }
@@ -689,7 +1000,9 @@ check "sh syntax: claude/statusline-command.sh" sh -n claude/statusline-command.
 for hook in claude/hooks/*.sh; do
     check "sh syntax: $hook" sh -n "$hook"
 done
-check "perl syntax: claude/hooks/post-edit.pl" perl -c claude/hooks/post-edit.pl
+for script in claude/hooks/*.pl; do
+    check "perl syntax: $script" perl -c "$script"
+done
 for file in zsh/.zshrc zsh/functions/*.zsh; do
     check "zsh syntax: $file" zsh -n "$file"
 done
@@ -715,14 +1028,22 @@ check "ai-tells hook flags new text" ai_tells_hook_flags
 check "format hook queues edits until stop" format_hook_queues_until_stop
 check "format hook runs shfmt only with an .editorconfig" format_hook_shfmt_needs_editorconfig
 check "debug probe hook blocks stop once" debug_probe_hook_blocks_once
-check "comments hook counts new comments" comments_hook_counts_new_comments
+check "comments hook lists new comments" comments_hook_lists_new_comments
+check "added-lines hook lists new tests" new_tests_hook_lists_new_tests
+check "added-lines hook reads the git diff" added_lines_hook_reads_git_diff
 check "verify hook wants a check after code edits" verify_hook_wants_check_after_code_edit
 check "weakened-checks hook flags skips and disables" weakened_checks_hook_flags
 check "secrets hook blocks before write" secrets_hook_blocks_before_write
 check "commit-msg hook checks format and branch" commit_msg_hook_checks
 check "bash-guard hook asks on risky commands" bash_guard_hook_asks
+check "deps hook asks on a new dependency" deps_hook_asks_on_new_dependency
+check "servers hook flags Bash tool servers" servers_hook_flags_bash_tool_servers
 check "session-end hook clears session files" session_end_hook_clears_session_files
 check "compact hook restates repo state" compact_hook_restates_repo_state
 check "settings.json hooks exist" settings_hooks_exist
+check "reminders hook reads the project file" reminders_hook_reads_project_file
+check "hooks are wired and dirs documented" hooks_are_wired_and_dirs_documented
+check "instruction files stay under 200 lines" instruction_files_stay_short
+check "post-edit hook flags a long instruction file" post_edit_flags_long_instruction_file
 
 exit $failed

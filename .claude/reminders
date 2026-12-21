@@ -1,0 +1,4 @@
+# Read by claude/hooks/reminders.sh after each edit. Format: "<glob> [<glob>...]: <note>".
+claude/hooks/*: Each hook in claude/hooks/ has a check in tests/run.sh, and claude/settings.json calls it by its $HOME/.dotfiles path. A hook that leaves files in $TMPDIR also needs them in session-end.sh.
+install.sh update.sh: install.sh and update.sh create the same symlinks. Change both, and the Structure table in CLAUDE.md.
+rex/com.superlogical.rex.plist: rex/export.sh writes this file from the Rex app settings, so a hand edit is lost on the next export. Change the setting in Rex and run rex/export.sh.

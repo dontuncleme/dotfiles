@@ -4,4 +4,6 @@
 session=$(jq -r '.session_id // empty')
 [ -z "$session" ] && exit 0
 tmp=${TMPDIR:-/tmp}
-rm -f "$tmp/claude-format-$session" "$tmp/claude-comments-$session" "$tmp/claude-unverified-$session"
+rm -f "$tmp/claude-format-$session" "$tmp/claude-comments-$session" "$tmp/claude-comments-seen-$session" \
+    "$tmp/claude-tests-$session" "$tmp/claude-tests-seen-$session" "$tmp/claude-unverified-$session" \
+    "$tmp/claude-servers-seen-$session"

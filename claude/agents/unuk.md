@@ -46,7 +46,7 @@ Later messages carry baba's findings by number. Fix each one, or decline it with
 Plain text, short:
 
 1. Files changed
-2. Reuse ladder: where you stopped for each piece
+2. For each new piece of code: what existing code, stdlib or dep you checked and why it did not cover the need
 3. Each acceptance criterion: evidence (command and the result line, or test name)
 4. Criteria you could not verify, and why
 5. Declined findings (review rounds only), follow-ups, risks left

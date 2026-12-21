@@ -1,12 +1,12 @@
 #!/bin/sh
 # PostToolUse hook on Edit|Write|MultiEdit: every per-edit check in one jq and one perl.
-# Queues the file for format.sh and comments.sh, marks code edits for verify.sh, and exits 2
-# with AI tells, debug calls or added skip markers.
+# Queues the file for format.sh and added comment and test lines for added-lines.sh, marks code edits for verify.sh,
+# and exits 2 with AI tells, debug calls, added skip markers, an added empty catch or an instruction file over 200 lines.
 input=$(cat)
 unit=$(printf '\037')
 
 # A Write over an existing file has no old_string, so the file's old content (originalFile) stands in.
-# Without it the whole file would look newly added, so "blind" turns off the comment and marker scans.
+# Without it the whole file would look newly added, so "blind" turns off the comment, test and marker scans.
 data=$(printf '%s' "$input" | jq -j '
     (if (.tool_response | type) == "object" then .tool_response else {} end) as $response
     | (.tool_input.old_string // ([.edits[]?.old_string] | join("\n"))) as $old
@@ -27,20 +27,6 @@ texts=${rest#*"$unit"}
 
 # Scratchpad scripts are throwaway: no project check covers them and no one reads them later.
 case "$file" in */tmp/claude-*/scratchpad/*) exit 0 ;; esac
-
-comment_pattern() {
-    case "$1" in
-        *.js | *.jsx | *.ts | *.tsx | *.mjs | *.cjs | *.swift | *.go | *.rs | *.java | *.kt | *.c | *.h | *.cc | *.cpp | *.hpp | *.cs | *.scala | *.dart | *.php | *.css | *.scss)
-            echo '^[[:space:]]*(//|/\*|\*([[:space:]]|/|$))'
-            ;;
-        *.sh | *.bash | *.zsh | *.py | *.rb | *.pl | *.yml | *.yaml | *.toml)
-            echo '^[[:space:]]*#([^!]|$)'
-            ;;
-        *.sql | *.lua | *.hs)
-            echo '^[[:space:]]*--'
-            ;;
-    esac
-}
 
 if [ -n "$session" ] && [ -n "$file" ]; then
     printf '%s\n' "$file" >>"${TMPDIR:-/tmp}/claude-format-$session"
@@ -67,12 +53,12 @@ esac
 markers=1
 case "$file" in */claude/hooks/*) markers=0 ;; esac
 
-comments=$(comment_pattern "$file")
-[ "$blind" = 1 ] && markers=0 comments=
+added=1
+[ "$blind" = 1 ] && markers=0 added=0
 
-found='' leftovers='' added_markers='' added_comments=0
+found='' leftovers='' added_markers='' empty_catch=''
 here=$(cd "$(dirname "$0")" && pwd)
-results=$(printf '%s' "$texts" | perl -CS "$here/post-edit.pl" "$comments" "$tells" "$debug" "$markers") || {
+results=$(printf '%s' "$texts" | perl -CS "$here/post-edit.pl" "$file" "$added" "$tells" "$debug" "$markers") || {
     echo "post-edit.pl failed, so none of the edit checks ran." >&2
     exit 1
 }
@@ -80,18 +66,28 @@ while IFS= read -r line; do
     case "$line" in
         T:*) found=${line#T:} ;;
         D:*) leftovers=${line#D:} ;;
-        C:*) added_comments=${line#C:} ;;
+        C:*) [ -n "$session" ] && printf '%s\t%s\n' "$file" "${line#C:}" >>"${TMPDIR:-/tmp}/claude-comments-$session" ;;
+        N:*) [ -n "$session" ] && printf '%s\t%s\n' "$file" "${line#N:}" >>"${TMPDIR:-/tmp}/claude-tests-$session" ;;
         W:*) added_markers=${line#W:} ;;
+        E:*) empty_catch=1 ;;
     esac
 done <<EOF
 $results
 EOF
 
-[ -n "$session" ] && [ "$added_comments" -gt 0 ] && printf '%s\t%s\n' "$added_comments" "$file" >>"${TMPDIR:-/tmp}/claude-comments-$session"
+long=''
+case "$file" in
+    */CLAUDE.md | */AGENTS.md | */SKILL.md | */rules/*.md | */agents/*.md | */commands/*.md)
+        lines=$(($(wc -l <"$file")))
+        [ "$lines" -gt 200 ] && long=$lines
+        ;;
+esac
 
-[ -z "$found$leftovers$added_markers" ] && exit 0
+[ -z "$found$leftovers$added_markers$empty_catch$long" ] && exit 0
 
 [ -n "$found" ] && echo "AI tells in $file: $found. Rewrite per the No AI Tells rules in CLAUDE.md." >&2
 [ -n "$leftovers" ] && echo "Debug leftovers in $file: $leftovers. Remove them unless I asked for logging." >&2
 [ -n "$added_markers" ] && echo "Edit to $file adds $added_markers. That weakens a test or linter: fix the code instead, or tell me why it must stay." >&2
+[ -n "$empty_catch" ] && echo "Edit to $file adds an empty catch. Handle the error or let it propagate, or tell me why it must stay." >&2
+[ -n "$long" ] && echo "$file has $long lines, over the 200-line limit for instruction files. Replace weak content instead of appending." >&2
 exit 2
