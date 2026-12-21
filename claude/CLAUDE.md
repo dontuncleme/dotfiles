@@ -63,6 +63,7 @@ Governs how the tools get driven. Principles governs the code itself.
 - **A live process owns its config in memory** - it rewrites the whole file from that snapshot, so an outside edit is both unseen and liable to be overwritten. Restart it, and verify from a fresh process
 - **Hook feedback is a rule** - hook output (exit 2, a blocked stop) means fix the code. A clear false positive gets one line saying why, then move on, never a loop of retries
 - **Re-read, don't recall** - once a file's content has scrolled out of context, read it again instead of working from memory of it
+- **My manual steps come first** - when part of the task is mine to do in a web UI or account settings, list it before touching files: numbered, with direct links resolved from the repo and the exact values to enter. Edit files only after I say it's done
 
 ## Boundaries
 
