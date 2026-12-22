@@ -20,6 +20,7 @@ Use the `grilling` skill. The design tree must cover at least:
 - Acceptance criteria, each one checkable, including the error cases
 - Check commands: the focused ones for this change, and the full suite
 - Edge cases
+- Habits, for a feature only: what neighbouring features already let the user do with the same kind of object (rename, delete, undo, retry), and which of it this one needs
 - Out of scope
 
 A criterion nothing can check gets said out loud in the grill, never discovered after the build. Put your assumptions first in each round. Group open questions. Do not move on until I confirm we have a shared understanding.
@@ -34,9 +35,9 @@ Show me the full path and the spec, `[inferred]` lines first. Wait for my approv
 
 ## 3. Build and review loop, max 3 rounds
 
-1. Round 1: start the `unuk` agent with the spec path and the working directory, nothing else. Never restate or summarize the spec in the prompt: the file is the only source. Later rounds: send baba's open findings to unuk again with SendMessage.
+1. Round 1: save the output of `git status --short -uall` and of `git stash create`, which prints the hash of a snapshot of tracked files and changes nothing. No output means the tracked files are clean: the snapshot is the hash of `HEAD`. Then start the `unuk` agent with the spec path and the working directory, nothing else. Never restate or summarize the spec in the prompt: the file is the only source. Later rounds: send baba's open findings to unuk again with SendMessage.
 2. Unuk returns `BLOCKED:`: stop the loop and bring it to me.
-3. Round 1: start the `baba` agent with the spec path, the working directory and unuk's report as returned. Later rounds: send unuk's reply to baba again with SendMessage, so it rechecks its own findings.
+3. Round 1: start the `baba` agent with the spec path, the working directory, the snapshot hash and the saved `git status` output, labelled as work that was there before. Keep unuk's report to yourself: baba judges the change without the author's account of it. Later rounds: send baba unuk's answer to each finding with SendMessage.
 4. Act on the verdict:
    - `PASS`: leave the loop.
    - `FAIL`: next round.
@@ -54,7 +55,8 @@ After PASS, run the full test suite from the spec once yourself. A failure goes 
 ## 5. Report
 
 - Final verdict, rounds used, full suite result with the decisive line quoted
-- Each acceptance criterion with its evidence, from baba
+- Each acceptance criterion with its evidence, from baba, `inferred` ones first with what stayed unobserved
+- Decisions the spec left open, from baba. One I would notice in use is a question to me: what happens now, the other option, your recommendation
 - Open, disputed and declined findings, each with a suggested fix, then follow-ups from both agents
 - Files changed
 - What could not be verified, and risks left
