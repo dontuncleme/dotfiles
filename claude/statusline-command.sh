@@ -1,7 +1,7 @@
 #!/bin/sh
 input=$(cat)
 
-dir=$(echo "$input" | jq -r '.workspace.current_dir // .cwd')
+dir=$(printf '%s\n' "$input" | jq -r '.workspace.current_dir // .cwd')
 root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || echo "$dir")
 branch=$(git -C "$dir" branch --show-current 2>/dev/null)
 
@@ -18,7 +18,10 @@ EOF
     echo "$added $removed" >"$cache"
 fi
 
-echo "$input" | jq -r --arg name "$(basename "$root")" --arg branch "$branch" --argjson added "${added:-0}" --argjson removed "${removed:-0}" '
+# used_percentage counts against the auto-compact window, but the input only carries the model window.
+compact=$(jq '.autoCompactWindow | numbers' "$HOME/.claude/settings.json" 2>/dev/null)
+
+printf '%s\n' "$input" | jq -r --argjson compact "${compact:-null}" --arg name "$(basename "$root")" --arg branch "$branch" --argjson added "${added:-0}" --argjson removed "${removed:-0}" '
   def tint($code; $text): "\u001b[\($code)m\($text)\u001b[0m";
   def paint($pct; $label; $text):
     tint(1; $label) + " " + (
@@ -36,13 +39,15 @@ echo "$input" | jq -r --arg name "$(basename "$root")" --arg branch "$branch" --
   def money: (. * 100 | round) as $c | "$\($c / 100 | floor).\(if $c % 100 < 10 then "0" else "" end)\($c % 100)";
 
   (.context_window.used_percentage // 0) as $used
-  | (.context_window.context_window_size // 0) as $size
+  | (.context_window.total_input_tokens // 0) as $tokens
+  | (.context_window.context_window_size // 0) as $model
+  | ([$model, $compact // $model] | min) as $size
   | (.cost // {}) as $cost
   | [ tint(1; .model.display_name) + (if .effort.level then " " + tint(2; .effort.level) else "" end),
       (tint(36; $name) + (if $branch != "" then " " + tint(32; "⎇ \($branch)") else "" end)),
       limit("5h"; .rate_limits.five_hour // {}),
       limit("7d"; .rate_limits.seven_day // {}),
-      paint($used; "ctx:"; "\($size * $used / 100 | tokens)/\($size | tokens) \($used | floor)%"),
+      paint($used; "ctx:"; "\($tokens | tokens)/\($size | tokens) \($used | floor)%"),
       (tint(94; "\($cost.total_cost_usd // 0 | money) \(($cost.total_duration_ms // 0) / 1000 | floor | span)")
         + (if $added + $removed > 0
           then " \(tint(32; "+\($added)"))/\(tint(31; "-\($removed)"))" else "" end))

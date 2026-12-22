@@ -98,12 +98,16 @@ git_includes_have_templates() {
 }
 
 statusline_renders() {
-    local rendered
-    rendered=$(echo '{"model":{"display_name":"TestModel"},"effort":{"level":"xhigh"},"workspace":{"current_dir":"."},
-        "context_window":{"used_percentage":42,"context_window_size":200000},
-        "cost":{"total_cost_usd":1.5,"total_duration_ms":90000}}' | sh claude/statusline-command.sh) || return 1
+    local rendered home
+    home=$(mktemp -d)
+    mkdir "$home/.claude"
+    echo '{"autoCompactWindow":400000}' >"$home/.claude/settings.json"
+    rendered=$(echo '{"session_name":"two\nlines","model":{"display_name":"TestModel"},"effort":{"level":"xhigh"},"workspace":{"current_dir":"."},
+        "context_window":{"used_percentage":22,"total_input_tokens":88427,"context_window_size":1000000},
+        "cost":{"total_cost_usd":1.5,"total_duration_ms":90000}}' | HOME="$home" sh claude/statusline-command.sh) || return 1
+    rm -r "$home"
 
-    if echo "$rendered" | grep -q 'TestModel' && echo "$rendered" | grep -q 'xhigh' && echo "$rendered" | grep -q '84K/200K 42%'; then
+    if echo "$rendered" | grep -q 'TestModel' && echo "$rendered" | grep -q 'xhigh' && echo "$rendered" | grep -q '88K/400K 22%'; then
         return 0
     fi
 
