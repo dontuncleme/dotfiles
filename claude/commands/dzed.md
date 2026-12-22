@@ -58,7 +58,7 @@ After PASS, run the full test suite from the spec once yourself. A failure goes 
 - Each acceptance criterion with its evidence, from baba, `inferred` ones first with what stayed unobserved
 - Decisions the spec left open, from baba. One I would notice in use is a question to me: what happens now, the other option, your recommendation
 - Open, disputed and declined findings, each with a suggested fix, then follow-ups from both agents
-- Files changed
+- Files changed, then up to 3 places in the diff I should read myself, riskiest first (`path:line` and why)
 - What could not be verified, and risks left
 
 End with the one action left for me.

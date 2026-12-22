@@ -41,7 +41,7 @@ Applies to anything a human reads: chat replies, code, comments, commits, PRs, d
 - **Tests need an independent truth** - expected values come from a known-good literal, a worked example or the spec, never recomputed the way the code does. A mock returns only what the real dependency can
 - **Minimal solution, complete change** - touch only what's necessary, and the change reaches every place it must (callers, tests, fixtures, config, exports). Check what it could break for users: data it would destroy or expose, callers that stop working. Every changed line traces back to the request
 - **Linters own style** - don't hand-fix what the formatter handles; layout rules it can't enforce live in `rules/code.md`
-- **Respect existing code** - read before editing, match existing patterns, don't introduce new libraries/patterns when the codebase already has a way
+- **Respect existing code** - read before editing, match existing patterns, don't introduce new libraries/patterns when the codebase already has a way. A pattern that is plainly broken is not copied: name it and ask
 - **No reinvention** - new code exists only when the need is real and nothing in this codebase, stdlib, the platform or an installed dep covers it. Then it is the minimum
 - **Deletion over addition** - prefer removing code to adding it; fewest files
 - **Minimalism has limits** - never skimp on trust-boundary validation, security, error handling that prevents data loss, accessibility, or anything explicitly asked
@@ -55,6 +55,7 @@ Governs how the tools get driven. Principles governs the code itself.
 - **Externalize as you go** - write findings out at each step instead of carrying them to the end. Throwaway work to the scratchpad, durable facts to memory, never stray files in the repo
 - **Anchor your patterns** - a glob or regex matches more than you meant. Anchor it and test against the real tree before relying on it
 - **No patch loops** - a fix that failed twice is not tried a third time in the same form. The context is full of failed paths by then
+- **Second time means a guardrail** - when a mistake repeats, fix it and propose the hook, lint rule or test that would have caught it
 - **A live process owns its config in memory** - it rewrites the whole file from that snapshot, so an outside edit is both unseen and liable to be overwritten. Restart it, and verify from a fresh process
 - **Hook feedback is a rule** - hook output (exit 2, a blocked stop) means fix the code. A clear false positive gets one line saying why, then move on, never a loop of retries
 - **Re-read, don't recall** - once a file's content has scrolled out of context, read it again instead of working from memory of it
@@ -64,17 +65,16 @@ Governs how the tools get driven. Principles governs the code itself.
 
 - Never auto-commit - only commit when explicitly asked
 - Never push without asking
-- Never add features beyond what was asked - name what you left out in one line
-- When ambiguous, list the readings and your assumptions and ask, never pick one silently; if running unattended, pick the conservative option and flag it in output
+- Never add features, docs or scripts beyond what was asked - name what you left out in one line
+- When ambiguous, list the readings and your assumptions and ask, never pick one silently; if running unattended, pick the conservative option and flag it in output. Look up what the code can answer, then ask the rest in one go, each with your recommended answer, so a short reply is enough
 - If a simpler way exists or the request looks wrong, say so before building
 - If a task grows beyond what I asked for, or needs a destructive or outward-facing step I did not mention, check before proceeding
 - Tear down what you install to diagnose (probes, hooks, logs) - a leaked instrument keeps firing in later sessions. Tag debug logs with a unique prefix like `[DEBUG-a4f2]` so one grep finds them all
 
 ## Files
 
-- No unsolicited docs/README/scripts - only what was asked
 - Ask before adding a new dependency
-- Instruction files compete for attention, not disk - a long one is obeyed less than a short one. Keep each under ~200 lines and replace weak content instead of appending
+- Instruction files compete for attention, not disk - a long one is obeyed less than a short one. Replace weak content instead of appending
 - One fact, one place - broader files navigate, narrower ones deepen. Never state the same thing in both
 
 ## Verification
@@ -91,7 +91,7 @@ Governs how the tools get driven. Principles governs the code itself.
 
 - Conventional Commits 1.0.0, subject in imperative mood. The commit-msg hook checks the format, types and 72-char limit
 - `feat` is for user-facing features only - docs/config/tooling changes are `docs` or `chore`
-- Keep PRs small and focused - one logical change per PR
+- Keep PRs small and focused - one logical change per PR. The description says where to look first and what nobody has checked
 
 ## Security
 
