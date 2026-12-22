@@ -33,6 +33,7 @@
     ],
     "deny": [
       "mcp__n8n__install_community_node",
+      "mcp__claude_ai_n8n__install_community_node",
       "Read(//**/.env*)",
       "Read(~/.ssh/**)",
       "Read(~/.aws/**)",
@@ -179,7 +180,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$HOME/.dotfiles/claude/hooks/verify.sh\" bash"
+            "command": "sh \"$HOME/.dotfiles/claude/hooks/bash-edits.sh\""
           }
         ]
       }
@@ -242,11 +243,6 @@
         "source": "github",
         "repo": "blader/humanizer"
       }
-    }
-  },
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "medium"
     }
   },
   "awaySummaryEnabled": false,

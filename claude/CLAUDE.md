@@ -10,7 +10,7 @@ If no file from `~/.claude/rules/` appears in context, say so before starting wo
 
 Governs the shape of chat replies. No AI Tells governs their wording, and applies here too.
 
-- Be extremely concise - sacrifice grammar for concision. Caveman style is for chat replies only, never for text I send to people
+- Be concise, in full sentences. Caveman style is for chat replies only, never for text I send to people
 - No recap of what you just did unless asked - the diff speaks for itself
 - Show diffs/edits, not full file reprints
 - Default reply: 5 lines max. Longer only for code, plans, or when I ask

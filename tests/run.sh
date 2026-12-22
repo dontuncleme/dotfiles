@@ -826,6 +826,62 @@ deps_hook_asks_on_new_dependency() {
     rm -rf "$dir"
 }
 
+bash_edits_hook_checks_changed_files() {
+    local hook=$PWD/claude/hooks/bash-edits.sh dir out status
+    dir=$(tmpdir) || return 1
+    mkdir -p "$dir/.claude"
+    echo '*.js: regenerate the docs' >"$dir/.claude/reminders"
+    # Args: command, file, hunks as JSON.
+    run() {
+        jq -n --arg c "$1" --arg f "$dir/$2" --argjson hunks "$3" '{session_id: "t1", tool_name: "Bash", tool_input: {command: $c},
+            tool_response: {bashEditDiff: {changedFiles: [$f], files: [{filePath: $f, hunks: $hunks}], moreFiles: 0}}}' |
+            TMPDIR=$dir sh "$hook" 2>&1
+    }
+
+    echo 'b()' >"$dir/a.js"
+    local clean='[{"oldStart": 1, "oldLines": 1, "newStart": 1, "newLines": 1, "lines": ["-a()", "+b()"]}]'
+    out=$(run "sed -i '' s/a/b/ a.js" a.js "$clean")
+    status=$?
+    [ $status -eq 0 ] && [ "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.additionalContext')" = 'regenerate the docs' ] || {
+        echo "clean edit: exit $status, $out"; return 1
+    }
+    [ -f "$dir/claude-unverified-t1" ] || {
+        echo "code changed through Bash not marked as unverified"; return 1
+    }
+    run "sed -i '' s/a/b/ a.js && npm test" a.js "$clean" >/dev/null
+    [ ! -f "$dir/claude-unverified-t1" ] || {
+        echo "check in the same command did not clear the mark"; return 1
+    }
+
+    out=$(run "sed -i '' s/a/b/ a.js" a.js '[{"oldStart": 1, "oldLines": 1, "newStart": 1, "newLines": 1, "lines": ["-a()", "+debugger;"]}]')
+    status=$?
+    case "$status $out" in "2 "*"Debug leftovers"*"debugger;"*) ;; *)
+        echo "debug call written through Bash: exit $status, $out"; return 1
+        ;;
+    esac
+
+    printf 'brew "jq"\nbrew "shfmt"\n' >"$dir/Brewfile"
+    out=$(run "echo >>Brewfile" Brewfile '[{"oldStart": 1, "oldLines": 2, "newStart": 1, "newLines": 3, "lines": [" brew \"jq\"", "+brew \"shfmt\"", " "]}]')
+    status=$?
+    case "$status $out" in "2 "*"adds a dependency: brew shfmt."*) ;; *)
+        echo "dependency written through Bash: exit $status, $out"; return 1
+        ;;
+    esac
+    out=$(run "sort Brewfile" Brewfile '[{"oldStart": 1, "oldLines": 3, "newStart": 1, "newLines": 3, "lines": ["+brew \"jq\"", " brew \"shfmt\"", "-brew \"jq\"", " "]}]')
+    status=$?
+    [ "$status$out" = 0 ] || {
+        echo "reordered Brewfile flagged: exit $status, $out"; return 1
+    }
+
+    out=$(echo '{"session_id": "t1", "tool_input": {"command": "ls"}, "tool_response": {"stdout": ""}}' | TMPDIR=$dir sh "$hook" 2>&1)
+    status=$?
+    [ "$status$out" = 0 ] || {
+        echo "command that changed nothing: exit $status, $out"; return 1
+    }
+
+    rm -rf "$dir"
+}
+
 post_edit_flags_long_instruction_file() {
     local hook=$PWD/claude/hooks/post-edit.sh dir out
     dir=$(tmpdir) || return 1
@@ -1108,6 +1164,7 @@ check "secrets hook blocks before write" secrets_hook_blocks_before_write
 check "commit-msg hook checks format and branch" commit_msg_hook_checks
 check "bash-guard hook asks on risky commands" bash_guard_hook_asks
 check "deps hook asks on a new dependency" deps_hook_asks_on_new_dependency
+check "bash-edits hook checks files changed through Bash" bash_edits_hook_checks_changed_files
 check "servers hook flags Bash tool servers" servers_hook_flags_bash_tool_servers
 check "session-end hook clears session files" session_end_hook_clears_session_files
 check "compact hook restates repo state" compact_hook_restates_repo_state
