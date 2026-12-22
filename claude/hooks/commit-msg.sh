@@ -4,10 +4,14 @@ input=$(cat)
 command=$(printf '%s' "$input" | jq -r '.tool_input.command // empty')
 printf '%s' "$command" | grep -q -E '(^|[;&|([:space:]])git([[:space:]]+-[cC][[:space:]]+[^[:space:]]+|[[:space:]]+--[a-z-]+(=[^[:space:]]+)?)*[[:space:]]+commit([[:space:]]|$)' || exit 0
 
-# Covers -m, -am, --message=, quoted or not, and the heredoc form -m "$(cat <<'EOF' ...)".
-# With no message found (-F, --no-edit) there is nothing to check.
+# Covers -m, -am, --message=, quoted or not, and the heredoc forms -m "$(cat <<'EOF' ...)" and -F - <<EOF.
+# With no message found (-F <file>, --no-edit) there is nothing to check.
+# Only the text after "git commit" is read: a heredoc before it writes some other file.
 subject=$(printf '%s' "$command" | perl -0777 -ne '
-    if (/<<-?\s*["\x27]?\w+["\x27]?\n(.*?)\n/s) { print $1 }
+    s/^.*?(?:^|[;&|(\s])git(?:\s+-[cC]\s+\S+|\s+--[a-z-]+(?:=\S+)?)*\s+commit(?=\s|$)//s;
+    my $heredoc = qr/<<-?\s*["\x27]?\w+["\x27]?\n(.*?)\n/s;
+    if (/(?:\s-[a-zA-Z]*m|\s--message)(?:=|\s+)"?\$\(\s*cat\s*$heredoc/) { print $1 }
+    elsif (/(?:\s-F|\s--file)(?:=|\s*)-\s*$heredoc/) { print $1 }
     elsif (/(?:\s-[a-zA-Z]*m|\s--message)(?:=|\s+)(["\x27])(.*?)\1/s) { print $2 }
     elsif (/(?:\s-[a-zA-Z]*m|\s--message)(?:=|\s+)([^\s"\x27]\S*)/) { print $1 }' | head -n 1)
 

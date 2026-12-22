@@ -17,7 +17,7 @@ if printf '%s' "$command" | perl -0777 -ne 'exit !/(?:^|[\s\/"\x27=<>])(?:\.env[
 fi
 
 risk=$(printf '%s' "$command" | perl -0777 -ne '
-    my $start = qr/(?:^|[;&|(`]|\$\()\s*(?:rtk\s+)?/;
+    my $start = qr/(?:^|[;&|(`\n]|\$\()\s*(?:(?:then|do|else)\s+)?(?:rtk\s+)?/;
     # rm -rf passes only when every target is a literal path inside a Claude session scratchpad.
     my $scratch = qr{^(?:/private)?/tmp/claude-\d+/s/\d+/scratchpad(?:/[\w.*-]+)*/?$};
     while (/$start(?:\\?\/\S*\/)?rm\b([^;&|\n]*)/g) {
