@@ -30,14 +30,9 @@ Applies to anything a human reads: chat replies, code, comments, commits, PRs, d
 - **Filler words** banned: leverage, utilize, robust, seamless, comprehensive, crucial, vital, essential, pivotal, delve, tapestry, testament, underscore, showcase, foster, enhance, garner, boasts, vibrant, intricate, meticulous, landscape (abstract), align with, bolster, deep dive, interplay, enduring, emphasizing, key (as an adjective of importance). Use plain words: use, strong, smooth, main, important, show, has.
 - **No puffery**: don't claim significance or legacy ("serves as", "is a testament to", "reflects broader", "evolving landscape"), no trailing "-ing" verdicts (", highlighting its importance"). State what the thing does.
 - **No vague jargon** in prose: prefer a plain statement of the actual state over a shorthand label (e.g. "the user object is not yet updated", not "stale snapshot").
-- **Empty phrasings** banned: "not just X, it's Y", "not X but Y", "Y rather than X" used for contrast, "it's worth noting", "it's important to note", "at its core".
-- **No chatbot voice**: no "Certainly!", "Of course!", "Great question", "You're absolutely right", no "based on available information" hedges.
-- **No stacked transitions** at sentence starts: Moreover, Furthermore, Additionally, Notably.
-- **No filler closers**: "In summary", "In conclusion", "Let me know if...", "I hope this helps".
-- **No rhetorical questions** in comments ("But what does this mean?").
+- **Banned phrases**: "not just X, it's Y", "not X but Y", "Y rather than X" used for contrast, "it's worth noting", "it's important to note", "at its core", "Certainly!", "Of course!", "Great question", "You're absolutely right", "based on available information", "In summary", "In conclusion", "Let me know if...", "I hope this helps", and Moreover, Furthermore, Additionally, Notably at a sentence start.
 - In longer prose (docs, PRs), vary sentence length; avoid mechanical tricolons and identically-shaped list items.
 - **Text I send to people** (ticket comments, PR descriptions, Slack, mail): write it the way I would say it out loud. Everyday words, contractions fine, no report voice, no implementation vocabulary where a plain description of the behaviour works.
-- **Code comments**: rules live in `rules/code.md`.
 
 ## Principles
 
@@ -69,7 +64,6 @@ Governs how the tools get driven. Principles governs the code itself.
 
 - Never auto-commit - only commit when explicitly asked
 - Never push without asking
-- Never refactor code not touched by the current task
 - Never add features beyond what was asked - name what you left out in one line
 - When ambiguous, list the readings and your assumptions and ask, never pick one silently; if running unattended, pick the conservative option and flag it in output
 - If a simpler way exists or the request looks wrong, say so before building
@@ -78,7 +72,6 @@ Governs how the tools get driven. Principles governs the code itself.
 
 ## Files
 
-- Prefer editing existing files over creating new ones
 - No unsolicited docs/README/scripts - only what was asked
 - Ask before adding a new dependency
 - Instruction files compete for attention, not disk - a long one is obeyed less than a short one. Keep each under ~200 lines and replace weak content instead of appending
@@ -87,8 +80,7 @@ Governs how the tools get driven. Principles governs the code itself.
 ## Verification
 
 - Every task has a check that gives pass or fail. If none exists, I hear it at the start, not at the end
-- Never claim done/fixed/passing without running it and seeing output
-- Evidence before assertions - quote the result, don't assume
+- Never claim done/fixed/passing without running it and quoting the result
 - Never weaken, skip, or delete a test or loosen a linter/formatter config to make it pass - fix the code
 - When verification fails, report the failure with output - don't retry silently or claim partial success
 - Read the state a tool already exposes before building something to measure it (`/context` lists which instruction files loaded)
@@ -99,15 +91,13 @@ Governs how the tools get driven. Principles governs the code itself.
 
 - Conventional Commits 1.0.0, subject in imperative mood. The commit-msg hook checks the format, types and 72-char limit
 - `feat` is for user-facing features only - docs/config/tooling changes are `docs` or `chore`
-- Breaking changes: append `!` or add `BREAKING CHANGE:` footer
 - Keep PRs small and focused - one logical change per PR
 
 ## Security
 
-- Never commit `.env`, credentials, or any file containing secrets
+- Never commit `.env`, credentials, or any file containing secrets, and warn me if I ask for it
 - Never log sensitive data (tokens, passwords, PII), and keep it out of error messages
 - A secret that may have been exposed gets rotated - tell me which one
-- Warn explicitly if asked to commit secrets or log sensitive data
 
 ## Plans
 
