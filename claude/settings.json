@@ -46,8 +46,7 @@
       "Read(~/.claude/.credentials.json)",
       "Read(//**/.private.zsh)",
       "Edit(~/.ssh/**)",
-      "Edit(//**/.private.zsh)",
-      "Skill(caveman:investigate-first)"
+      "Edit(//**/.private.zsh)"
     ],
     "ask": [
       "Bash(git commit:*)",
@@ -223,7 +222,6 @@
   "enabledPlugins": {
     "context7@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
-    "caveman@caveman": true,
     "superpowers@claude-plugins-official": false,
     "playwright@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
@@ -232,12 +230,6 @@
     "1password-developer-tools@anthropic-plugin-directory": true
   },
   "extraKnownMarketplaces": {
-    "caveman": {
-      "source": {
-        "source": "github",
-        "repo": "JuliusBrussee/caveman"
-      }
-    },
     "humanizer": {
       "source": {
         "source": "github",

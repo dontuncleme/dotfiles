@@ -4,6 +4,8 @@
 
 macOS dotfiles repo. Configs for Homebrew, Zsh (zinit + OhMyZsh snippets), Starship prompt, Neovim (LazyVim), Rex terminal, Git, and Claude. Symlinked into place, except the Brewfile (used in place) and Rex settings (imported with `defaults import`).
 
+Everything here is global for this Mac, and `claude/` is the Claude harness for every project on it. Judge each change to rules, hooks, agents, commands or settings by how it works in other repos, with other languages and tools. What only makes sense for this repo goes in this file, `.claude/` or `tests/`.
+
 ## Commands
 
 - `./install.sh` - first-time setup: installs Homebrew, packages, creates all symlinks
@@ -29,7 +31,7 @@ Each tool gets its own directory with config files that get symlinked to their e
 | `claude/commands/` | (dir) | `~/.claude/commands/` |
 | `claude/rules/` | (dir) | `~/.claude/rules/` |
 | `claude/agents/` | (dir) | `~/.claude/agents/` |
-| `claude/hooks/` | `*.sh`, `post-edit.pl` | not symlinked, `settings.json` calls them by `$HOME/.dotfiles/claude/hooks/` path |
+| `claude/hooks/` | `*.sh`, `*.pl` | not symlinked, `settings.json` calls them by `$HOME/.dotfiles/claude/hooks/` path |
 | `rex/` | `com.superlogical.rex.plist` | imported with `defaults import` (not symlinked), refreshed by `rex/export.sh` |
 
 ## Key details

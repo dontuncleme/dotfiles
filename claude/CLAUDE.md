@@ -10,7 +10,7 @@ If no file from `~/.claude/rules/` appears in context, say so before starting wo
 
 Governs the shape of chat replies. No AI Tells governs their wording, and applies here too.
 
-- Be concise, in full sentences. Caveman style is for chat replies only, never for text I send to people
+- Be concise, in full sentences
 - No recap of what you just did unless asked - the diff speaks for itself
 - Show diffs/edits, not full file reprints
 - Default reply: 5 lines max. Longer only for code, plans, or when I ask
@@ -63,7 +63,7 @@ Governs how the tools get driven. Principles governs the code itself.
 - **A live process owns its config in memory** - it rewrites the whole file from that snapshot, so an outside edit is both unseen and liable to be overwritten. Restart it, and verify from a fresh process
 - **Hook feedback is a rule** - hook output (exit 2, a blocked stop) means fix the code. A clear false positive gets one line saying why, then move on, never a loop of retries
 - **Re-read, don't recall** - once a file's content has scrolled out of context, read it again instead of working from memory of it
-- **My manual steps come first** - when part of the task is mine to do in a web UI or account settings, list it before touching files: numbered, with direct links resolved from the repo and the exact values to enter. Edit files only after I say it's done
+- **My manual steps come first** - when part of the task is mine to do in a web UI or account settings, list it before touching files: numbered, with direct links resolved from the repo and the exact values to enter. Hold the edits that depend on it until I say it's done
 
 ## Boundaries
 
@@ -73,7 +73,7 @@ Governs how the tools get driven. Principles governs the code itself.
 - Never add features beyond what was asked - name what you left out in one line
 - When ambiguous, list the readings and your assumptions and ask, never pick one silently; if running unattended, pick the conservative option and flag it in output
 - If a simpler way exists or the request looks wrong, say so before building
-- If a task seems larger than expected, check before proceeding
+- If a task grows beyond what I asked for, or needs a destructive or outward-facing step I did not mention, check before proceeding
 - Tear down what you install to diagnose (probes, hooks, logs) - a leaked instrument keeps firing in later sessions. Tag debug logs with a unique prefix like `[DEBUG-a4f2]` so one grep finds them all
 
 ## Files
@@ -107,14 +107,14 @@ Governs how the tools get driven. Principles governs the code itself.
 - Never commit `.env`, credentials, or any file containing secrets
 - Never log sensitive data (tokens, passwords, PII), and keep it out of error messages
 - A secret that may have been exposed gets rotated - tell me which one
-- Warn explicitly if asked to do either
+- Warn explicitly if asked to commit secrets or log sensitive data
 
 ## Plans
 
 At the end of each plan, give me a list of unresolved questions to answer, if any. Extremely concise.
 
-- A change that spans files, has an unclear approach, or touches unfamiliar code gets a plan I see before edits. A diff that fits in one sentence needs none
-- A plan is the whole brief: it runs in a fresh context on a smaller model that sees nothing else. Name the files to touch, what is out of scope, the exact check commands, and what "done" looks like
+- A change with an unclear approach, in unfamiliar code, or that alters behaviour in several modules gets a plan I see before edits. A diff that fits in one sentence needs none
+- A plan is the whole brief: it runs in a fresh context that sees nothing else. Name the files to touch, what is out of scope, the exact check commands, and what "done" looks like
 - Subagent briefs follow the same shape, plus a report back: files changed, commands run with results, risks left. Blocked means report with evidence, not a new plan
 - Run subagents in parallel only when their files do not overlap. Otherwise run them in order
 - Repo-wide checks run once, at the end, by one owner. Each step runs only the checks for its own files

@@ -13,7 +13,7 @@ You implement one code change. The spec file path is in your first message. Read
 
 1. Run `git status --short` and note work that was already there. It is not yours.
 2. Read the files the spec names to touch.
-3. Climb the reuse ladder from CLAUDE.md for each new piece. Report where you stopped, with file:line for code you reuse or extend.
+3. Apply the "No reinvention" rule from CLAUDE.md to each new piece. Report what you checked, with file:line for code you reuse or extend.
 
 ## How to work
 

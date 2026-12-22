@@ -608,6 +608,25 @@ commit_msg_hook_checks() {
         echo "unquoted message not checked"; return 1
     }
 
+    run $'cat >notes.txt <<EOF\nhello world\nEOF\ngit commit -m "fix: handle empty input"' || {
+        echo "heredoc for another file read as the message"; return 1
+    }
+    run $'cat >notes.txt <<EOF\nfix: hello\nEOF\ngit commit -m "stuff"' 2>/dev/null
+    [ $? -eq 2 ] || {
+        echo "bad message passed behind a heredoc for another file"; return 1
+    }
+    run $'git commit -m "fix: handle empty input" && cat >notes.txt <<EOF\nhello world\nEOF' || {
+        echo "heredoc after the commit read as the message"; return 1
+    }
+    run $'git commit -m "$(cat <<\'EOF\'\nstuff\nEOF\n)"' 2>/dev/null
+    [ $? -eq 2 ] || {
+        echo "bad heredoc message passed"; return 1
+    }
+    run $'git commit -F - <<EOF\nstuff\nEOF' 2>/dev/null
+    [ $? -eq 2 ] || {
+        echo "bad message from stdin passed"; return 1
+    }
+
     local other
     other=$(tmpdir) || return 1
     git -C "$other" init -q -b trunk
@@ -644,7 +663,10 @@ bash_guard_hook_asks() {
         'rm -rf /private/tmp/claude-501/s/1/scratchpad/x; rm -rf build' \
         'npm install lodash' 'npm i -D vitest' 'pnpm add zod' 'yarn add react' 'bun add x' 'pip install requests' \
         'uv pip install httpx' 'uv add httpx' 'poetry add x' 'cargo add serde' 'go get github.com/x/y' \
-        'brew install jq' 'gem install rails' 'cd app && pnpm add -D x'; do
+        'brew install jq' 'gem install rails' 'cd app && pnpm add -D x' \
+        $'cd /x\nrm -rf data' $'cd /x\n  sudo ls' $'cd /x\nnpm install lodash' $'cd /x\nfind . -name a -delete' \
+        'if true; then rm -rf x; fi' $'for d in a b; do\n  rm -rf "$d"\ndone' 'for d in a b; do rm -rf "$d"; done' \
+        'if true; then ls; else sudo ls; fi'; do
         out=$(run "$cmd")
         case "$out" in *'"ask"'*) ;; *)
             echo "not asked: $cmd"; return 1
@@ -670,7 +692,8 @@ bash_guard_hook_asks() {
         'S=x && rm -rf "/private/tmp/claude-501/s/1/scratchpad/a" /tmp/claude-501/s/1/scratchpad/b/* && mkdir -p x' \
         'npm install' 'npm ci' 'npm init -y' 'pnpm install --frozen-lockfile' 'pnpm i' 'yarn install' \
         'pip install -r requirements.txt' 'pip install -e .' 'uv sync' 'brew list' 'brew bundle' 'bundle install' \
-        'echo npm install lodash'; do
+        'echo npm install lodash' $'cd /x\nls' $'ls\nrm file.txt' $'cd app\nnpm install' 'echo then sudo' \
+        $'cd /x\nrm -rf /private/tmp/claude-501/s/1/scratchpad/a'; do
         out=$(run "$cmd")
         [ -z "$out" ] || {
             echo "asked on safe command: $cmd"; return 1
