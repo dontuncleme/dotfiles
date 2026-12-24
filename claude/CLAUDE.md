@@ -51,6 +51,7 @@ Applies to anything a human reads: chat replies, code, comments, commits, PRs, d
 Governs how the tools get driven. Principles governs the code itself.
 
 - **Non-interactive by default** - commands run with no TTY, so a prompt hangs forever. Pass the flag that skips it (`--no-input`). Never blanket-confirm a destructive one. That needs a real decision
+- **Literal paths in `rm -rf`** - write the full scratchpad path, never a variable like `$C`. The Bash guard hook does not expand variables, so it stops and asks me
 - **Context holds only what the task needs** - a large file is not read whole when its shape or one part answers the question. Content you didn't need pollutes attention for everything after it
 - **Externalize as you go** - write findings out at each step instead of carrying them to the end. Throwaway work to the scratchpad, durable facts to memory, never stray files in the repo
 - **Anchor your patterns** - a glob or regex matches more than you meant. Anchor it and test against the real tree before relying on it
