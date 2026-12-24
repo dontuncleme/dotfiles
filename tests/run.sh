@@ -932,6 +932,14 @@ post_edit_flags_long_instruction_file() {
     rm -rf "$dir"
 }
 
+post_edit_ignores_files_without_comment_syntax() {
+    local out
+    out=$(jq -n '{tool_input: {file_path: "/x/notes.md", new_string: "Compare C and N"}}' | sh claude/hooks/post-edit.sh 2>&1)
+    [ "$?$out" = 0 ] || {
+        echo "plain Markdown line reported: $out"; return 1
+    }
+}
+
 instruction_files_stay_short() {
     local long=0 file lines
     for file in CLAUDE.md claude/CLAUDE.md claude/rules/*.md claude/agents/*.md claude/commands/*.md; do
@@ -1202,5 +1210,6 @@ check "instruction files stay under 200 lines" instruction_files_stay_short
 check "agents and commands have valid front matter" agent_and_command_frontmatter_valid
 check "front matter check flags broken files" frontmatter_check_flags_broken_files
 check "post-edit hook flags a long instruction file" post_edit_flags_long_instruction_file
+check "post-edit hook ignores files without comment syntax" post_edit_ignores_files_without_comment_syntax
 
 exit $failed

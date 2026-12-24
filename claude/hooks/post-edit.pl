@@ -31,7 +31,7 @@ if ($do_debug) {
 }
 
 sub print_added {
-    my ($re, $tag) = @_;
+    my ($tag, $re) = @_;
     return unless $re;
     my $matching = sub { map { s/^\s+|\s+$//gr } grep { /$re/ } split /\n/, $_[0] };
     my %kept;
@@ -42,8 +42,8 @@ sub print_added {
 }
 
 if ($do_added) {
-    print_added(Patterns::comment_re($file), 'C');
-    print_added(Patterns::test_re($file), 'N');
+    print_added('C', Patterns::comment_re($file));
+    print_added('N', Patterns::test_re($file));
 }
 
 if ($do_markers) {
