@@ -55,6 +55,9 @@ fi
 # Update dotfiles repository
 git pull origin "$(git rev-parse --abbrev-ref HEAD)"
 
+# Claude skills: after the pull so a newly listed skill is installed in the same run
+./claude/install-skills.sh
+
 # Rex: after the pull so the import gets the newest snapshot. A running Rex
 # keeps its settings in memory and would write them back over the import.
 pgrep -xq Rex

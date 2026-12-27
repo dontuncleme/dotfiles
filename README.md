@@ -27,7 +27,7 @@ Run the installation script:
 
 ## Updating
 
-`update.sh` upgrades the Homebrew packages, refreshes the symlinks and pulls the latest dotfiles:
+`update.sh` upgrades the Homebrew packages, refreshes the symlinks, pulls the latest dotfiles and updates the third-party Claude skills:
 
 ```bash
 ./update.sh

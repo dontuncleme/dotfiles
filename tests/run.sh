@@ -50,6 +50,17 @@ scripts_link_same_files() {
     return $status
 }
 
+install_and_update_add_skills() {
+    for script in install.sh update.sh; do
+        grep -qx './claude/install-skills.sh' "$script" || {
+            echo "$script does not run claude/install-skills.sh"
+            return 1
+        }
+    done
+
+    [ -x claude/install-skills.sh ]
+}
+
 # brew info fails on names that no longer exist, so renamed or removed packages show up here.
 brewfile_packages_exist() {
     local brewfile=homebrew/Brewfile
@@ -1158,7 +1169,7 @@ format_hook_queues_until_stop() {
     rm -rf "$dir"
 }
 
-for script in install.sh update.sh rex/export.sh; do
+for script in install.sh update.sh claude/install-skills.sh rex/export.sh; do
     check "bash syntax: $script" bash -n "$script"
 done
 check "sh syntax: claude/statusline-command.sh" sh -n claude/statusline-command.sh
@@ -1185,6 +1196,7 @@ done
 
 check "link sources exist" link_sources_exist
 check "install.sh and update.sh link same files" scripts_link_same_files
+check "install.sh and update.sh add skills" install_and_update_add_skills
 check "statusline renders" statusline_renders
 check "git includes have templates" git_includes_have_templates
 check "starship config has no unknown keys" starship_config_known_keys

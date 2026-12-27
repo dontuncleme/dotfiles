@@ -9,7 +9,7 @@ Everything here is global for this Mac, and `claude/` is the Claude harness for 
 ## Commands
 
 - `./install.sh` - first-time setup: installs Homebrew, packages, creates all symlinks
-- `./update.sh` - updates Homebrew packages, refreshes symlinks, pulls latest dotfiles
+- `./update.sh` - updates Homebrew packages, refreshes symlinks, pulls latest dotfiles, updates third-party Claude skills
 - `tests/run.sh` - static checks for scripts and configs, run by CI on PRs and pushes to trunk
 
 ## Structure
@@ -41,6 +41,6 @@ Each tool gets its own directory with config files that get symlinked to their e
 - Git identity is gitignored: `.gitconfig` unconditionally includes `git/config-local.inc` (per-folder `includeIf` rules), which points to `git/config-personal.inc` / `git/config-work.inc`. Each has a `.default` template to copy and fill on a new machine
 - Zsh plugin manager is zinit (not OhMyZsh directly), but loads OMZL/OMZP snippets
 - Claude plugins restore from `settings.json` (`enabledPlugins` + `extraKnownMarketplaces`) on first launch - not vendored
-- `claude/skills/` is gitignored: third-party skills (`emilkowalski/skills`, plus `diagnosing-bugs` and `grilling` from `mattpocock/skills`) come from the `skills` CLI via `install.sh`, sources tracked in `~/.agents/.skill-lock.json`. Adding a skill source means adding a line to `install.sh`
+- `claude/skills/` is gitignored: third-party skills (`emilkowalski/skills`, plus `diagnosing-bugs` and `grilling` from `mattpocock/skills`) come from the `skills` CLI via `claude/install-skills.sh` (run by `install.sh` and `update.sh`). Sources are tracked in `~/.agents/.skill-lock.json`. Adding a skill source means adding a line to `claude/install-skills.sh`
 - `.claude/reminders` lists follow-up notes for this repo, which the global `claude/hooks/reminders.sh` adds after an edit to a matching file. Any project can keep one
 - Main branch: `trunk`

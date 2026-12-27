@@ -39,15 +39,13 @@ ln -sfn "$HOME/.dotfiles/claude/skills" "$HOME/.claude/skills"
 ln -sfn "$HOME/.dotfiles/claude/commands" "$HOME/.claude/commands"
 ln -sfn "$HOME/.dotfiles/claude/rules" "$HOME/.claude/rules"
 ln -sfn "$HOME/.dotfiles/claude/agents" "$HOME/.claude/agents"
-# Third-party skills are gitignored: the skills CLI installs them to ~/.agents/skills and links them into ~/.claude/skills.
-# npx needs node, and fnm only gives one after its env is loaded here and a version is installed.
+# The skills script needs npx, and fnm only gives node after its env is loaded here and a version is installed.
 eval "$(fnm env --shell bash)"
 fnm install --lts --use
 # Skip package versions younger than 3 days: most malicious releases are pulled before then.
 # It lives in ~/.npmrc, so every fnm Node version and every project gets it.
 npm config set --location=user min-release-age 3
-npx -y skills add emilkowalski/skills -g -a claude-code -y
-npx -y skills add mattpocock/skills -g -a claude-code -y -s diagnosing-bugs grilling
+./claude/install-skills.sh
 
 # Rex: app settings (refresh the snapshot with rex/export.sh)
 defaults import com.superlogical.rex "$HOME/.dotfiles/rex/com.superlogical.rex.plist"
