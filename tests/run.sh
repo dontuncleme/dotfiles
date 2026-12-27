@@ -495,6 +495,9 @@ weakened_checks_hook_flags() {
     edit /x/a.sh "echo 'catch (e) {}'" || {
         echo "empty catch in a language without try flagged"; return 1
     }
+    out=$(edit /x/a.md 'Capital C and N') && [ -z "$out" ] || {
+        echo "file type without comment or test patterns not silent: $out"; return 1
+    }
 
     local broken
     broken=$(tmpdir) || return 1
