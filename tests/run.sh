@@ -1150,6 +1150,23 @@ format_hook_shfmt_needs_editorconfig() {
     rm -rf "$dir"
 }
 
+format_hook_runs_prettier_from_project_root() {
+    local hook=$PWD/claude/hooks/format.sh dir
+    dir=$(tmpdir) || return 1
+    mkdir -p "$dir/proj/node_modules/.bin" "$dir/proj/sub"
+    printf '#!/bin/sh\npwd -P >"%s/prettier.log"\n' "$dir" >"$dir/proj/node_modules/.bin/prettier"
+    chmod +x "$dir/proj/node_modules/.bin/prettier"
+    echo '# hi' >"$dir/proj/sub/a.md"
+    echo "$dir/proj/sub/a.md" >"$dir/claude-format-t3"
+
+    (cd "$dir/proj/sub" && echo '{"session_id":"t3"}' | TMPDIR=$dir sh "$hook" run)
+    [ "$(cat "$dir/prettier.log")" = "$(cd "$dir/proj" && pwd -P)" ] || {
+        echo "prettier did not run from the project root"; return 1
+    }
+
+    rm -rf "$dir"
+}
+
 format_hook_queues_until_stop() {
     local hook=claude/hooks/format.sh dir
     dir=$(tmpdir) || return 1
@@ -1204,6 +1221,7 @@ check "brewfile packages exist" brewfile_packages_exist
 check "ai-tells hook flags new text" ai_tells_hook_flags
 check "format hook queues edits until stop" format_hook_queues_until_stop
 check "format hook runs shfmt only with an .editorconfig" format_hook_shfmt_needs_editorconfig
+check "format hook runs prettier from the project root" format_hook_runs_prettier_from_project_root
 check "debug probe hook blocks stop once" debug_probe_hook_blocks_once
 check "comments hook lists new comments" comments_hook_lists_new_comments
 check "added-lines hook lists new tests" new_tests_hook_lists_new_tests

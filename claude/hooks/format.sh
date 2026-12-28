@@ -28,7 +28,8 @@ format_file() {
             ;;
         *.js | *.jsx | *.ts | *.tsx | *.css | *.json | *.md)
             prettier=$(find_up node_modules/.bin/prettier "$(dirname "$file")")
-            [ -n "$prettier" ] && "$prettier" --write --log-level warn "$file"
+            # Prettier reads .prettierignore from the current folder only, and the session may be in a subfolder.
+            [ -n "$prettier" ] && (cd "${prettier%/node_modules/.bin/prettier}" && "$prettier" --write --log-level warn "$file")
             ;;
     esac
 
