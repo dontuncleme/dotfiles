@@ -47,5 +47,8 @@ fnm install --lts --use
 npm config set --location=user min-release-age 3
 ./claude/install-skills.sh
 
+# Rex: key bindings and actions
+mkdir -p "$HOME/.config/rex"
+ln -sf "$HOME/.dotfiles/rex/init.lua" "$HOME/.config/rex/init.lua"
 # Rex: app settings (refresh the snapshot with rex/export.sh)
 defaults import com.superlogical.rex "$HOME/.dotfiles/rex/com.superlogical.rex.plist"

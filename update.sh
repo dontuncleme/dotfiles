@@ -52,6 +52,12 @@ if [ -f "$HOME/.dotfiles/claude/CLAUDE.md" ]; then
     ln -sfn "$HOME/.dotfiles/claude/agents" "$HOME/.claude/agents"
 fi
 
+# Rex key bindings and actions
+if [ -f "$HOME/.dotfiles/rex/init.lua" ]; then
+    mkdir -p "$HOME/.config/rex"
+    ln -sf "$HOME/.dotfiles/rex/init.lua" "$HOME/.config/rex/init.lua"
+fi
+
 # Update dotfiles repository
 git pull origin "$(git rev-parse --abbrev-ref HEAD)"
 

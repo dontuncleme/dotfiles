@@ -1205,6 +1205,12 @@ check "plist: rex/com.superlogical.rex.plist" plutil -lint rex/com.superlogical.
 for file in starship/starship.toml rtk/config.toml; do
     check "toml: $file" python3 -I -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' "$file"
 done
+# CI has no Rex, and only Rex itself can load this file.
+if command -v rex >/dev/null 2>&1; then
+    check "rex config: rex/init.lua" rex config check rex/init.lua
+else
+    echo "skip rex config: rex/init.lua (rex not installed)"
+fi
 check "gitconfig: git/.gitconfig" git config --file git/.gitconfig --list
 check "ruby syntax: homebrew/Brewfile" ruby -c homebrew/Brewfile
 for template in git/*.default; do

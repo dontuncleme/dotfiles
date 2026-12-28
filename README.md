@@ -66,6 +66,8 @@ The prompt config is `starship.toml`, symlinked to `~/.config/starship.toml`.
 
 App settings live in `rex/com.superlogical.rex.plist`, imported with `defaults import` during install. Refresh the snapshot with `rex/export.sh`.
 
+`rex/init.lua` is symlinked to `~/.config/rex/init.lua` and adds floating windows that open in the current pane's folder. Press `Ctrl+B`, then `G` for lazygit, `T` for a shell or `B` for btop. `Ctrl+B` twice sends one `Ctrl+B` to the terminal. Apply edits with `rex config reload`.
+
 ### Git
 
 `install.sh` symlinks `git/.gitconfig` to `~/.gitconfig`. It holds the shared config with nothing sensitive in it, and pulls in a per-machine file for identity.
