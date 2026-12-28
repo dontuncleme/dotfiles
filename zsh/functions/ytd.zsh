@@ -1,15 +1,14 @@
 # ytd used to be an alias, and a live shell re-sourcing this file would expand it in the definition below
 unalias ytd 2>/dev/null
 
-# ytd <url>: pick quality, folder and file name in a menu, then download
+# ytd [url]: pick quality, folder and file name in a menu, then download
 ytd() {
 	local url=$1 table title choice format dir name
 	local -a rows extra
 
 	if [[ -z $url ]]; then
-		echo "usage: ytd <url>" >&2
-
-		return 1
+		url=$(gum input --char-limit 0 --header "Video link" --placeholder "https://") || return
+		[[ -n $url ]] || return 1
 	fi
 
 	# the title, cleaned up for use as a file name, prints on the last line after the formats table.

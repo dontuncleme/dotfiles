@@ -49,8 +49,8 @@ Run the installation script:
 
 `ytd`, `ard` and `gbcr` ask their questions in [gum](https://github.com/charmbracelet/gum) menus.
 
-- `ytd <url>` - downloads a video with yt-dlp. Defaults are the best quality, `~/Downloads` and the video's title as the file name. There's also an mp3-only option
-- `ard <url>` - the aria2 version: folder, file name and number of connections. Leave the name empty to keep the one the server sends. No torrents or magnet links
+- `ytd [url]` - downloads a video with yt-dlp. Without a link it asks for one. Defaults are the best quality, `~/Downloads` and the video's title as the file name. There's also an mp3-only option
+- `ard [url]` - the aria2 version: link if you didn't pass one, folder, file name and number of connections. Leave the name empty to keep the one the server sends. No torrents or magnet links
 - `gbc` - deletes local branches already merged into `origin/develop` (or the remote's default branch if there's no develop)
 - `gbcr` - does the same on origin, but you pick the branches and confirm before anything is deleted. `gbcr -n` only prints the list
 

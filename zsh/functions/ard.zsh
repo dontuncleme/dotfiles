@@ -1,12 +1,11 @@
-# ard <url>: pick folder, file name and connections in a menu, then download with aria2
+# ard [url]: pick folder, file name and connections in a menu, then download with aria2
 ard() {
 	local url=$1 dir name connections
 	local -a out
 
 	if [[ -z $url ]]; then
-		echo "usage: ard <url>" >&2
-
-		return 1
+		url=$(gum input --char-limit 0 --header "File link" --placeholder "https://") || return
+		[[ -n $url ]] || return 1
 	fi
 
 	if [[ $url == magnet:* || $url == *.torrent ]]; then
