@@ -62,8 +62,11 @@ setopt hist_find_no_dups
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' menu no
+# zsh no longer has the command name in the style's context here, so check the typed words
+zstyle -e ':completion:*:warnings' format '[[ $words[1] == cd ]] && reply=("%F{yellow}no matching folders%f")'
 zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls --color $realpath'
 zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'ls --color $realpath'
+zstyle ':fzf-tab:complete:(cd|__zoxide_z):*' fzf-min-height 15
 
 # aliases
 alias o="open"
@@ -84,6 +87,12 @@ alias c='clear'
 
 # shell integrations
 eval "$(starship init zsh)"
+export FZF_CTRL_T_OPTS="
+  --preview 'if [ -d {} ]; then ls --color=always -- {}; else bat --color=always --style=numbers --line-range=:200 -- {}; fi'
+  --preview2 'git log --oneline --color=always -- {} 2>/dev/null'
+  --preview2-window 30%
+"
+export FZF_ALT_C_OPTS="--preview 'ls --color=always -- {}'"
 eval "$(fzf --zsh)"
 if [[ $- == *i* ]]; then
     eval "$(zoxide init --cmd cd zsh)"

@@ -1,6 +1,7 @@
 tap "xykong/tap"
 
 brew "aria2"
+brew "bat"
 brew "btop"
 brew "fd"
 brew "ffmpeg"
