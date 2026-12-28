@@ -1,14 +1,15 @@
 #!/bin/bash
 # Snapshot Rex app settings into rex/com.superlogical.rex.plist.
 # Keeps only Workspace.* and rex.* keys, dropping window frames and open windows,
-# update checks, and per-machine state (last session, server route cache,
-# migration flags).
+# update checks, and per-machine state (last session, keyboard layout at
+# launch, server route cache, migration flags).
 
 defaults export com.superlogical.rex - | python3 -I -c '
 import plistlib, sys
 
 skip = {
     "Workspace.lastFocusedSession",
+    "Workspace.launchKeyboardLayoutID",
     "Workspace.openWindows",
     "Workspace.programActivitySeen",
     "Workspace.activityGroupingResetToPriority",

@@ -4,6 +4,8 @@
 <dict>
 	<key>Workspace.activityGrouping</key>
 	<string>priority</string>
+	<key>Workspace.animationStyle</key>
+	<string>snappy</string>
 	<key>Workspace.appIcon</key>
 	<string>default</string>
 	<key>Workspace.appIconVisibility</key>
@@ -553,8 +555,6 @@
 	<string>both</string>
 	<key>Workspace.interfaceStyle</key>
 	<string>useTheme</string>
-	<key>Workspace.launchKeyboardLayoutID</key>
-	<string>com.apple.keylayout.ABC</string>
 	<key>Workspace.lightThemeID</key>
 	<string>alpine-milk</string>
 	<key>Workspace.notificationPosition</key>
@@ -577,6 +577,8 @@
 	<false/>
 	<key>Workspace.sidebarPosition</key>
 	<string>left</string>
+	<key>Workspace.sidebarWidth</key>
+	<real>283.0</real>
 	<key>Workspace.sshAgentChoice</key>
 	<string>1password</string>
 	<key>Workspace.tabBarEdge</key>
@@ -613,6 +615,8 @@
 	<string>Retina</string>
 	<key>Workspace.terminalImproveTextContrast</key>
 	<true/>
+	<key>Workspace.terminalOptionKeyBehavior</key>
+	<string>actsAsAlt</string>
 	<key>Workspace.terminalSmoothCursorMovement</key>
 	<false/>
 	<key>Workspace.terminalSmoothScrolling</key>
