@@ -6,7 +6,8 @@ git/config-personal.inc
 git/config-work.inc
 git/config-local.inc
 
-claude/skills/
+claude/skills/*
+!claude/skills/ui-cleanup/
 claude/*/.trash/
 
 nvim.log
