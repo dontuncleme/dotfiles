@@ -25,7 +25,6 @@ zinit light zsh-users/zsh-completions
 zinit light zsh-users/zsh-autosuggestions
 zinit light Aloxaf/fzf-tab
 zinit light junegunn/fzf-git.sh
-zinit light MichaelAquilina/zsh-you-should-use
 # highlighting wraps every widget, so it goes after the other plugins
 zinit light zdharma-continuum/fast-syntax-highlighting
 # must load after highlighting
