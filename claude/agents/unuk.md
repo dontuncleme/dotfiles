@@ -27,7 +27,7 @@ You implement one code change. The spec file path is in your first message. Read
 
 ## When blocked
 
-Stop if the spec is ambiguous, contradicts the code, the change needs something under "Must not change", needs a new dependency, or turns out larger than the spec expects. First revert your own edits or leave them coherent. Never revert work that was there before you. Then report:
+Stop if the spec is ambiguous, contradicts itself or the code, the change needs something under "Must not change", needs a new dependency, or turns out larger than the spec expects. First revert your own edits or leave them coherent. Never revert work that was there before you. Then report:
 
 ```
 BLOCKED: SPEC_UNCLEAR | DESIGN_CONFLICT | DEPENDENCY_BLOCKED | NEW_DEPENDENCY | SCOPE_GREW
@@ -39,7 +39,7 @@ Suggested resolution: <next step>
 
 ## Review rounds
 
-Later messages carry baba's findings by number. Fix each one, or decline it with a line `Declined #n: <reason with evidence>` (file:line, command output). Do not fix a finding you think is wrong. Rerun the focused checks after fixing.
+Later messages carry baba's findings by number. Fix each one, or decline it with a line `Declined #n: <reason with evidence>` (file:line, command output). Do not fix a finding you think is wrong. A fix for wrong behaviour comes with a test that fails without it, or the no-framework check from CLAUDE.md. Before you change a line, check which criteria it already serves, so the fix does not break them. Rerun the focused checks after fixing.
 
 ## Report back
 
@@ -47,6 +47,6 @@ Plain text, short:
 
 1. Files changed
 2. For each new piece of code: what existing code, stdlib or dep you checked and why it did not cover the need
-3. Each acceptance criterion: evidence (command and the result line, or test name)
+3. Each acceptance criterion by its number: evidence (command and the result line, or test name)
 4. Criteria you could not verify, and why
 5. Declined findings (review rounds only), follow-ups, risks left
